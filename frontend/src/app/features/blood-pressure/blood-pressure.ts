@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { resizePhotoForUpload } from '../../core/helpers/image-resize.helper';
@@ -13,6 +13,7 @@ import {
   MeasurementSlot,
   RecognizedValues,
 } from '../../core/models/api.models';
+import { AuthService } from '../../core/services/auth.service';
 import { BloodPressureService } from '../../core/services/blood-pressure.service';
 import { LabResultsService } from '../../core/services/lab-results.service';
 import { BloodPressureSummaryCard } from '../../shared/components/blood-pressure-summary/blood-pressure-summary';
@@ -42,6 +43,9 @@ export class BloodPressure implements OnInit, OnDestroy {
   private readonly bloodPressureService = inject(BloodPressureService);
   private readonly labResultsService = inject(LabResultsService);
   protected readonly i18n = inject(I18nService);
+  private readonly authService = inject(AuthService);
+  /** Members type their values; the photo recognition is the operator's alone. */
+  protected readonly canTakePhoto = computed(() => this.authService.currentUser()?.canRecognizePhotos === true);
 
   protected readonly slots: MeasurementSlot[] = ['morning', 'evening', 'other'];
   protected readonly arms: Arm[] = ['left', 'right'];

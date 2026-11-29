@@ -1,7 +1,7 @@
 import { randomBytes } from 'crypto';
 import bcrypt from 'bcrypt';
 import jwt, { SignOptions } from 'jsonwebtoken';
-import { appConfig } from '../../config/app.config';
+import { appConfig, isPhotoRecognitionEnabled } from '../../config/app.config';
 import { Invitation } from '../../models/invitation.model';
 import { User, UserDocument, UserRole } from '../../models/user.model';
 import { AppError } from '../../utilities/app-error';
@@ -22,7 +22,13 @@ export interface AuthenticatedUserPayload {
     role: UserRole;
     /** The PWA shows the consent page first and the API refuses data access until then. */
     needsConsent: boolean;
+    /** Photo recognition sends images to the Claude API in the USA; only the operator uses it. */
+    canRecognizePhotos: boolean;
 }
+
+/** Members type their values in, so nobody else's health data leaves the server. */
+export const canRecognizePhotos = (user: Pick<UserDocument, 'role'>): boolean =>
+    user.role === 'admin' && isPhotoRecognitionEnabled();
 
 export interface AuthResult {
     token: string;
@@ -33,7 +39,8 @@ export const toAuthenticatedUserPayload = (user: UserDocument): AuthenticatedUse
     id: String(user._id),
     email: user.email,
     role: user.role,
-    needsConsent: needsConsent(user)
+    needsConsent: needsConsent(user),
+    canRecognizePhotos: canRecognizePhotos(user)
 });
 
 /** Accounts created through Google never get a password that could be guessed. */

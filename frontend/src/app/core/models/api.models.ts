@@ -7,6 +7,8 @@ export interface AuthenticatedUser {
   role: UserRole;
   /** Until the health data consent is accepted, the app shows nothing but the consent page. */
   needsConsent: boolean;
+  /** Only the operator may send display photos to the recognition. */
+  canRecognizePhotos: boolean;
 }
 
 export interface InstanceInfo {

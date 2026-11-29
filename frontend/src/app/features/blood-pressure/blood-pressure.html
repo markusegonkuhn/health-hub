@@ -21,11 +21,13 @@
       <section class="card stack">
         <h2 class="section-title">{{ 'bloodPressure.captureTitle' | translate }}</h2>
         <p class="caption">{{ 'bloodPressure.protocolHint' | translate }}</p>
-        <label class="btn-primary btn-block">
-          {{ 'bloodPressure.takePhoto' | translate }}
-          <input class="visually-hidden" type="file" accept="image/*" capture="environment" (change)="handlePhotoSelected($event)" />
-        </label>
-        <button class="btn-secondary btn-block" type="button" (click)="startManualEntry()">
+        @if (canTakePhoto()) {
+          <label class="btn-primary btn-block">
+            {{ 'bloodPressure.takePhoto' | translate }}
+            <input class="visually-hidden" type="file" accept="image/*" capture="environment" (change)="handlePhotoSelected($event)" />
+          </label>
+        }
+        <button class="btn-block" type="button" [class.btn-secondary]="canTakePhoto()" [class.btn-primary]="!canTakePhoto()" (click)="startManualEntry()">
           {{ 'bloodPressure.enterManually' | translate }}
         </button>
       </section>

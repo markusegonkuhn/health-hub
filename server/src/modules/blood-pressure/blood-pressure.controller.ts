@@ -3,6 +3,7 @@ import { AppError } from '../../utilities/app-error';
 import { CALENDAR_DAY_PATTERN } from '../../utilities/calendar-date';
 import { sendError, sendErrorKey } from '../../utilities/send-error';
 import { AuthenticatedRequest, currentUserId } from '../auth/auth.middleware';
+import { canRecognizePhotos } from '../auth/auth.service';
 import {
     createReading,
     deleteReading,
@@ -78,6 +79,11 @@ export const updateBloodPressureReading = async (req: AuthenticatedRequest, res:
 
 /** Stores the photo first, so it is kept even when the recognition fails. */
 export const recognizeBloodPressurePhoto = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    // Checked before anything is stored: a member's photo never reaches the disk or the Claude API.
+    if (!canRecognizePhotos(req.currentUser!)) {
+        sendErrorKey(res, 403, 'bloodPressure.recognitionAdminOnly');
+        return;
+    }
     const photo = req.file;
     const mediaType = photo ? detectImageType(photo.buffer) : null;
     if (!photo || !mediaType) {

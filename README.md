@@ -125,7 +125,8 @@ Web Bluetooth works in Chrome on Android and desktop, not on iOS.
 
 With `ANTHROPIC_API_KEY` set, the server reads the monitor's display from a photo (model
 `ANTHROPIC_MODEL`, default `claude-opus-5-5`). The result is only a suggestion and is always
-confirmed in the app. Without a key, values are typed in by hand.
+confirmed in the app. Without a key, values are typed in by hand. Only the owner (admin) can use
+it: members type their values, so their health data never goes to an outside service.
 
 ## API
 
@@ -178,6 +179,13 @@ has no analytics and ships its fonts itself. Measurements are never logged; unkn
 responses are logged as field names only. The only external
 services are the Google Health API and, if enabled, the Claude API for photo recognition.
 Blood pressure photos are stored in `server/data/` (gitignored).
+
+## Backups
+
+`scripts/backup.sh` writes a gzipped `mongodump` archive of the database and a tarball of the
+photos, and deletes archives older than `BACKUP_RETENTION_DAYS` (default 7), so a deleted account
+also disappears from the backups within a week. Run it nightly from cron; set `MONGO_CONTAINER`
+if MongoDB runs in Docker. The restore commands are at the top of the script.
 
 ## Deployment
 
