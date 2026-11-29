@@ -1,0 +1,30 @@
+<main class="screen stack">
+  @if (isReady()) {
+    <header class="stack--tight">
+      <p class="eyebrow">{{ 'app.name' | translate }}</p>
+      <h1 class="page-title">{{ 'welcome.title' | translate }}</h1>
+      <p class="lead">{{ 'welcome.intro' | translate }}</p>
+    </header>
+
+    <section class="card stack">
+      <p class="body-text">{{ 'welcome.permissions' | translate }}</p>
+      <p class="caption">{{ 'welcome.withoutFitbit' | translate }}</p>
+
+      @if (errorMessage(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <button class="btn-primary btn-block" type="button" [disabled]="isConnecting()" (click)="connect()">
+        {{ 'connections.google.connect' | translate }}
+      </button>
+      <button class="btn-ghost btn-block" type="button" [disabled]="isConnecting()" (click)="skip()">
+        {{ 'welcome.later' | translate }}
+      </button>
+    </section>
+  } @else {
+    <div class="row">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="caption">{{ 'common.loading' | translate }}</span>
+    </div>
+  }
+</main>

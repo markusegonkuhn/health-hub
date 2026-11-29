@@ -14,6 +14,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/consent/consent').then((m) => m.Consent),
   },
   {
+    path: 'welcome',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/welcome/welcome').then((m) => m.Welcome),
+  },
+  {
     path: 'today',
     canActivate: [authGuard],
     loadComponent: () => import('./features/today/today').then((m) => m.Today),

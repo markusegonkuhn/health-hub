@@ -33,7 +33,7 @@ export class Consent {
       const { consentVersion } = await this.accountService.getInstanceInfo();
       await this.accountService.acceptConsent(consentVersion);
       this.authService.markConsentGiven();
-      await this.router.navigate(['/today']);
+      await this.router.navigate(['/welcome']);
     } catch (error) {
       this.errorMessage.set(this.i18n.translateApiError(error));
     } finally {

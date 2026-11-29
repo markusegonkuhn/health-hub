@@ -659,4 +659,11 @@ export const translationsEn: TranslationCatalogue = {
   'invitations.invalidEmail': 'Please enter a valid email address.',
   'error.consentRequired': 'Please confirm the consent first.',
   'error.adminOnly': 'Only the operator may do this.',
+
+  // ---------- welcome: Fitbit after the consent ----------
+  'welcome.title': 'Connect Fitbit?',
+  'welcome.intro': 'With Fitbit, Health Hub sees your resting heart rate, HRV, sleep and skin temperature every night. That is what the night check and the early detection are built on.',
+  'welcome.permissions': 'Signing in only shared your email address. Google asks separately for the Fitbit data in a moment. Please tick every box, otherwise some values will be missing later.',
+  'welcome.withoutFitbit': 'Without Fitbit, blood pressure, the H10 and lab results still work. You can connect any time under Connections.',
+  'welcome.later': 'Later',
 };

@@ -658,6 +658,13 @@ export const translationsDe = {
   'invitations.invalidEmail': 'Bitte eine gültige E-Mail-Adresse eingeben.',
   'error.consentRequired': 'Bitte zuerst die Einwilligung bestätigen.',
   'error.adminOnly': 'Das darf nur der Betreiber.',
+
+  // ---------- welcome: Fitbit after the consent ----------
+  'welcome.title': 'Fitbit verbinden?',
+  'welcome.intro': 'Mit Fitbit sieht Health Hub jede Nacht deinen Ruhepuls, deine HRV, deinen Schlaf und deine Hauttemperatur. Daraus kommen der Nacht-Check und die Früherkennung.',
+  'welcome.permissions': 'Die Anmeldung hat nur deine E-Mail-Adresse freigegeben. Für die Fitbit-Daten fragt Google gleich noch einmal getrennt. Bitte alle Häkchen setzen, sonst fehlen später einzelne Werte.',
+  'welcome.withoutFitbit': 'Ohne Fitbit funktionieren Blutdruck, H10 und Laborwerte trotzdem. Verbinden kannst du jederzeit unter Verbindungen.',
+  'welcome.later': 'Später',
 } satisfies Record<string, string>;
 
 /** Every catalogue must define exactly the German keys. */
