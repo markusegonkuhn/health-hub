@@ -1,0 +1,41 @@
+<main class="screen stack">
+  <header class="screen-header">
+    <h1 class="page-title">{{ 'history.title' | translate }}</h1>
+  </header>
+  <app-history-tabs />
+
+  <p class="caption">{{ 'effects.intro' | translate }}</p>
+
+  @if (effects() !== null) {
+    @if (cards().length === 0) {
+      <p class="empty-state">{{ 'effects.empty' | translate }}</p>
+    }
+    @for (card of cards(); track card.tag) {
+      <section class="card stack--tight">
+        <div class="card-header">
+          <h2 class="section-title">{{ 'dayTags.tag.' + card.tag | translate }}</h2>
+          <span class="caption tabular">{{ 'effects.taggedDays' | translate: { days: card.taggedDays } }}</span>
+        </div>
+        @if (card.hasEnoughData) {
+          @for (row of card.rows; track row.type) {
+            <div class="row--spread">
+              <span class="body-text">{{ 'effects.metric.' + row.type | translate }}</span>
+              <span class="body-text tabular" [class.text-attention]="row.isUnfavourable" [class.text-success]="!row.isUnfavourable">
+                {{ row.difference }}
+              </span>
+            </div>
+            <p class="caption">{{ row.basis }}</p>
+          }
+        } @else {
+          <p class="caption">{{ 'effects.notEnough' | translate: { days: card.taggedDays, needed: minTaggedNights } }}</p>
+        }
+      </section>
+    }
+    <p class="caption">{{ 'effects.disclaimer' | translate }}</p>
+  } @else {
+    <div class="row">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="caption">{{ 'common.loading' | translate }}</span>
+    </div>
+  }
+</main>

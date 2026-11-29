@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+.angular/
+# Blood pressure display photos are health data: never in git.
+server/data/
+
+# Local copies of production settings (owner password, keys)
+.env.*
+!.env.example
+
+# Server address for deploy-remote.sh
+deploy.env

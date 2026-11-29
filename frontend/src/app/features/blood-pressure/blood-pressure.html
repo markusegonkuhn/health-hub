@@ -1,0 +1,140 @@
+<main class="screen stack">
+  <header class="screen-header">
+    <h1 class="page-title">{{ 'bloodPressure.title' | translate }}</h1>
+  </header>
+
+  @if (summary(); as currentSummary) {
+    <app-blood-pressure-summary [summary]="currentSummary" />
+  }
+
+  <app-body-weight-entry />
+
+  @if (latestLab(); as lab) {
+    <a class="card row--spread link-plain" routerLink="/lab">
+      <span class="body-text">{{ 'labResults.open' | translate: { day: i18n.formatDayWithYear(lab.takenOn) } }}</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  }
+
+  @switch (step()) {
+    @case ('idle') {
+      <section class="card stack">
+        <h2 class="section-title">{{ 'bloodPressure.captureTitle' | translate }}</h2>
+        <p class="caption">{{ 'bloodPressure.protocolHint' | translate }}</p>
+        <label class="btn-primary btn-block">
+          {{ 'bloodPressure.takePhoto' | translate }}
+          <input class="visually-hidden" type="file" accept="image/*" capture="environment" (change)="handlePhotoSelected($event)" />
+        </label>
+        <button class="btn-secondary btn-block" type="button" (click)="startManualEntry()">
+          {{ 'bloodPressure.enterManually' | translate }}
+        </button>
+      </section>
+    }
+
+    @case ('recognizing') {
+      <section class="card stack">
+        @if (photoPreviewUrl(); as previewUrl) {
+          <img class="photo-preview" [src]="previewUrl" [alt]="'bloodPressure.photoAlt' | translate" />
+        }
+        <div class="row">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="body-text">{{ 'bloodPressure.recognizing' | translate }}</span>
+        </div>
+      </section>
+    }
+
+    @case ('confirming') {
+      <form class="card stack" (ngSubmit)="saveReading()">
+        <h2 class="section-title">{{ 'bloodPressure.confirmTitle' | translate }}</h2>
+        @if (photoPreviewUrl(); as previewUrl) {
+          <img class="photo-preview" [src]="previewUrl" [alt]="'bloodPressure.photoAlt' | translate" />
+          <p class="caption">{{ 'bloodPressure.checkValues' | translate }}</p>
+        }
+
+        <div class="value-inputs">
+          <label class="field">
+            <span class="field__label">{{ 'bloodPressure.systolic' | translate }}</span>
+            <input class="input tabular" type="number" inputmode="numeric" name="systolic" min="60" max="260" required [(ngModel)]="draft.systolic" />
+          </label>
+          <label class="field">
+            <span class="field__label">{{ 'bloodPressure.diastolic' | translate }}</span>
+            <input class="input tabular" type="number" inputmode="numeric" name="diastolic" min="30" max="160" required [(ngModel)]="draft.diastolic" />
+          </label>
+          <label class="field">
+            <span class="field__label">{{ 'bloodPressure.pulse' | translate }}</span>
+            <input class="input tabular" type="number" inputmode="numeric" name="pulse" min="30" max="220" [(ngModel)]="draft.pulse" />
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="field__label">{{ 'bloodPressure.slot' | translate }}</span>
+          <div class="chip-row">
+            @for (slot of slots; track slot) {
+              <button type="button" class="chip" [class.chip--selected]="draft.slot === slot" (click)="selectSlot(slot)">
+                {{ 'bloodPressure.slotName.' + slot | translate }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field__label">{{ 'bloodPressure.arm' | translate }}</span>
+          <div class="chip-row">
+            @for (arm of arms; track arm) {
+              <button type="button" class="chip" [class.chip--selected]="draft.arm === arm" (click)="selectArm(arm)">
+                {{ 'bloodPressure.armName.' + arm | translate }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <label class="check-field">
+          <input class="check-field__box" type="checkbox" name="followsProtocol" [(ngModel)]="draft.followsProtocol" />
+          <span>{{ 'bloodPressure.followsProtocol' | translate }}</span>
+        </label>
+
+        @if (errorMessage(); as message) {
+          <p class="notice notice--danger" role="alert">{{ message }}</p>
+        }
+
+        <div class="dialog__actions">
+          <button class="btn-secondary" type="button" (click)="cancelCapture()">{{ 'common.cancel' | translate }}</button>
+          <button class="btn-primary" type="submit" [disabled]="isSaving()">{{ 'common.save' | translate }}</button>
+        </div>
+      </form>
+    }
+  }
+
+  <section class="card card--flush">
+    <h2 class="section-title list-heading">{{ 'bloodPressure.historyTitle' | translate }}</h2>
+    @for (reading of readings(); track reading._id) {
+      <div class="list-row">
+        <div class="list-row__label">
+          <span class="body-text tabular">
+            {{ reading.systolic }}/{{ reading.diastolic }} {{ 'unit.mmHg' | translate }}
+            @if (reading.pulse) {
+              · {{ reading.pulse }} {{ 'unit.bpm' | translate }}
+            }
+          </span>
+          <span class="caption">
+            {{ i18n.formatDateTime(reading.measuredAt) }} · {{ 'bloodPressure.slotName.' + reading.slot | translate }}
+            @if (reading.source === 'photo') {
+              · {{ 'bloodPressure.fromPhoto' | translate }}
+            }
+            @if (!reading.followsProtocol) {
+              · {{ 'bloodPressure.notByProtocol' | translate }}
+            }
+          </span>
+        </div>
+        <div class="row">
+          <button class="btn-link" type="button" (click)="toggleFollowsProtocol(reading)">
+            {{ (reading.followsProtocol ? 'bloodPressure.excludeReading' : 'bloodPressure.includeReading') | translate }}
+          </button>
+          <button class="btn-link" type="button" (click)="deleteReading(reading)">{{ 'common.delete' | translate }}</button>
+        </div>
+      </div>
+    } @empty {
+      <p class="empty-state">{{ 'bloodPressure.noReadingsYet' | translate }}</p>
+    }
+  </section>
+</main>

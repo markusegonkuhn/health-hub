@@ -1,0 +1,13 @@
+@use '../../../../styles/variables' as *;
+
+.zone-table {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: $space-xs;
+}
+
+.zone-table__cell {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+}

@@ -1,0 +1,85 @@
+<main class="screen stack">
+  <header class="screen-header">
+    <a class="btn-link" routerLink="/heart-rate">{{ 'sessionDetail.back' | translate }}</a>
+  </header>
+
+  @if (errorMessage(); as message) {
+    <p class="notice notice--danger" role="alert">{{ message }}</p>
+  }
+
+  @if (session(); as current) {
+    <section class="stack--tight">
+      <h1 class="page-title">{{ 'heartRate.sessionType.' + current.type | translate }}</h1>
+      <p class="caption">
+        {{ i18n.formatDateTime(current.startedAt) }}
+        @if (current.deviceName) {
+          · {{ current.deviceName }}
+        }
+      </p>
+    </section>
+
+    <section class="metric-grid">
+      @for (stat of stats(); track stat.labelKey) {
+        <div class="metric-tile">
+          <span class="metric-tile__label">{{ stat.labelKey | translate }}</span>
+          <span class="metric-tile__value tabular">
+            {{ stat.value }}
+            @if (stat.unit) {
+              <span class="metric-value__unit">{{ stat.unit | translate }}</span>
+            }
+          </span>
+        </div>
+      }
+    </section>
+
+    @if (current.summary.heartRateRecovery; as recovery) {
+      <p class="notice" [class.notice--danger]="isRecoveryLow()">
+        {{ 'heartRate.recoveryResult' | translate: { drop: recovery.drop, from: recovery.heartRateAtEnd, to: recovery.heartRateAfter60s } }}
+      </p>
+    }
+
+    <section class="card stack--tight">
+      <h2 class="section-title">{{ 'sessionDetail.chart.heartRate' | translate }}</h2>
+      <app-line-chart
+        [points]="heartRatePoints()"
+        [label]="'sessionDetail.chart.heartRate' | translate"
+        [unit]="'unit.bpm' | translate"
+        [yStep]="10"
+        [formatX]="formatElapsed"
+        [maxGap]="maxGapSeconds"
+        [markerX]="exertionEndSeconds()"
+      />
+      @if (exertionEndSeconds() !== null) {
+        <p class="caption">{{ 'sessionDetail.chart.exertionMarker' | translate }}</p>
+      }
+    </section>
+
+    <section class="card stack--tight">
+      <h2 class="section-title">{{ 'sessionDetail.chart.tachogram' | translate }}</h2>
+      <app-line-chart
+        [points]="tachogramPoints()"
+        [label]="'sessionDetail.chart.tachogram' | translate"
+        [unit]="'unit.ms' | translate"
+        [yStep]="100"
+        [formatX]="formatElapsed"
+        [maxGap]="maxGapSeconds"
+      />
+      <p class="caption">{{ 'heartRate.chart.tachogramHint' | translate }}</p>
+    </section>
+
+    @if (poincare(); as descriptors) {
+      <section class="card stack--tight">
+        <h2 class="section-title">{{ 'sessionDetail.chart.poincare' | translate }}</h2>
+        <app-poincare-plot [intervals]="intervals()" [label]="'sessionDetail.chart.poincare' | translate" />
+        <div class="chart-caption tabular">
+          <span>{{ 'sessionDetail.poincare.axes' | translate }}</span>
+          <span>SD1 {{ formatNumber(descriptors.sd1) }} ms · SD2 {{ formatNumber(descriptors.sd2) }} ms</span>
+        </div>
+        <p class="caption">{{ 'sessionDetail.poincare.hint' | translate }}</p>
+      </section>
+    }
+
+    <p class="caption">{{ 'today.disclaimer' | translate }}</p>
+    <button class="btn-ghost" type="button" (click)="deleteSession()">{{ 'common.delete' | translate }}</button>
+  }
+</main>

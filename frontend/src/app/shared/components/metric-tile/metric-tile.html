@@ -1,0 +1,18 @@
+<div class="metric-tile">
+  <span class="metric-tile__label">{{ 'metric.name.' + metric().type | translate }}</span>
+  @if (valueLabel(); as value) {
+    <span class="metric-tile__value">
+      {{ value }}
+      @if (metric().type !== 'sleep-duration') {
+        <span class="metric-value__unit">{{ 'metric.unit.' + metric().type | translate }}</span>
+      }
+    </span>
+    <span class="metric-tile__meta">{{ dayLabel() }}</span>
+    @if (rangeLabel(); as range) {
+      <span class="metric-tile__meta">{{ range }}</span>
+    }
+  } @else {
+    <span class="metric-tile__value">–</span>
+    <span class="metric-tile__meta">{{ 'metric.noData' | translate }}</span>
+  }
+</div>

@@ -1,0 +1,23 @@
+@use '../../../styles/variables' as *;
+
+.archive-table {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.archive-table__head {
+  padding: $space-xs 0;
+}
+
+.archive-table__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: $space-xs;
+  padding: $space-2xs 0;
+  border-top: 1px solid var(--border);
+}
+
+.archive-table__numbers {
+  text-align: right;
+}

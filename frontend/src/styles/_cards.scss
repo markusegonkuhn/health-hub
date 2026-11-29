@@ -1,0 +1,93 @@
+@use 'variables' as *;
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: $radius-sm;
+  padding: $space-md;
+  box-shadow: $shadow-sm;
+}
+
+.card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card--tinted {
+  background: var(--primary-tint);
+  border-color: var(--primary-soft);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-sm;
+  margin-bottom: $space-sm;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-sm;
+  width: 100%;
+  min-height: $tap-target-min;
+  padding: $space-sm $space-md;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.list-row__label {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-xs;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+  padding: $space-sm;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: $radius-sm;
+  text-align: center;
+}
+
+.stat-tile__value {
+  font-size: $font-lg;
+  font-weight: $weight-semibold;
+  letter-spacing: -0.02em;
+}
+
+.stat-tile__label {
+  font-size: $font-2xs;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-xl $space-md;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+// Title above a flush list card (rows bring their own padding).
+.list-heading {
+  padding: $space-sm $space-md 0;
+}

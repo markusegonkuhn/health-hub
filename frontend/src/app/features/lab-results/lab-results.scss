@@ -1,0 +1,53 @@
+@use '../../../styles/variables' as *;
+
+.lab-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+
+.lab-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-sm;
+  padding: $space-xs 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+  min-width: 0;
+}
+
+.lab-row__name {
+  font-size: $font-base;
+  font-weight: $weight-semibold;
+}
+
+.lab-row__reference {
+  font-size: $font-xs;
+  color: var(--ink-muted);
+}
+
+.lab-row__value {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: $font-md;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lab-row__value--outside {
+  color: var(--accent);
+}
+
+.lab-row__unit {
+  font-size: $font-xs;
+  font-weight: $weight-regular;
+  color: var(--ink-muted);
+}

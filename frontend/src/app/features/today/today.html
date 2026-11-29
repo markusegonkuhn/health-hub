@@ -1,0 +1,91 @@
+<main class="screen stack">
+  <header class="today-header">
+    <div class="eyebrow">{{ 'today.eyebrow' | translate }}</div>
+    <h1 class="headline">
+      {{ 'today.headline.line1' | translate }}<br />
+      {{ 'today.headline.line2' | translate }}
+      <span class="headline__accent">{{ 'today.headline.accent' | translate }}</span>?
+    </h1>
+  </header>
+
+  @if (isMeasurementDue()) {
+    <a class="buzzer" routerLink="/blood-pressure">
+      <span class="buzzer__text">
+        <span class="buzzer__title">{{ 'today.measureCta.' + currentSlot | translate }}</span>
+        <span class="buzzer__caption">{{ 'today.measurementDue.' + currentSlot | translate }}</span>
+      </span>
+      <span class="buzzer__arrow" aria-hidden="true">→</span>
+    </a>
+  }
+
+  @if (status(); as answers) {
+    <div class="today-board">
+      @for (question of questions; track question.key; let index = $index) {
+        <app-status-tile
+          [questionKey]="question.questionKey"
+          [level]="answers[question.key].level"
+          [number]="index + 1"
+          (opened)="openDetails(index)"
+        />
+      }
+    </div>
+
+    @if (openQuestion(); as open) {
+      <div class="sheet-overlay" (click)="closeDetails()"></div>
+      <div class="sheet" role="dialog" aria-modal="true">
+        <div class="sheet__grabber"></div>
+        <app-status-card
+          [questionKey]="open.question.questionKey"
+          [number]="open.index + 1"
+          [answer]="answers[open.question.key]"
+          [detailsLink]="open.question.detailsLink"
+          [noteKey]="open.question.noteKey"
+        />
+        <div class="sheet__footer">
+          <button type="button" class="btn-secondary btn-block" (click)="closeDetails()">{{ 'common.close' | translate }}</button>
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="row">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="caption">{{ 'common.loading' | translate }}</span>
+    </div>
+  }
+
+  @if (overview(); as currentOverview) {
+    <app-night-check [warning]="currentOverview.earlyWarning" [sleep]="lastSleep()" [sleepOverview]="sleepOverview()" />
+  }
+
+  <section class="stack--tight">
+    <div class="row--spread">
+      <h2 class="section-title">{{ 'today.fitbitTitle' | translate }}</h2>
+      @if (googleStatus(); as status) {
+        @if (!status.isConnected || status.requiresReconnect) {
+          <a class="btn-link" routerLink="/connections">{{ 'today.connectFitbit' | translate }}</a>
+        }
+      }
+    </div>
+    <div class="metric-grid">
+      @for (metric of tiles(); track metric.type) {
+        <app-metric-tile [metric]="metric" />
+      }
+    </div>
+  </section>
+
+  <section class="card stack--tight">
+    <div class="row--spread">
+      <h2 class="section-title">{{ 'today.lastSessionTitle' | translate }}</h2>
+      <a class="btn-link" routerLink="/heart-rate">{{ 'today.openHeartRate' | translate }}</a>
+    </div>
+    @if (latestSession(); as session) {
+      <app-polar-session-row [session]="session" />
+    } @else {
+      <p class="caption">{{ 'heartRate.noSessionsYet' | translate }}</p>
+    }
+  </section>
+
+  <app-day-tags [day]="today" headingKey="dayTags.todayTitle" />
+
+  <p class="caption">{{ 'today.disclaimer' | translate }}</p>
+</main>

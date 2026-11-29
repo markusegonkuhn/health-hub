@@ -1,0 +1,134 @@
+@use '../../../../styles/variables' as *;
+
+// Fitnesslogger idiom: no box, a hairline in ink on top, kicker with dash and
+// number, the answer as a bold headline, facts as hairline rows.
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+  padding-top: $space-sm;
+  border-top: 1px solid var(--ink);
+}
+
+.answer__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-sm;
+}
+
+.answer__kicker {
+  font-size: $font-xs;
+  font-weight: $weight-semibold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.answer__number {
+  color: var(--accent);
+}
+
+.answer__level {
+  flex: none;
+  font-size: $font-xs;
+  font-weight: $weight-bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+
+  &::before {
+    content: '●';
+    margin-right: $space-2xs;
+  }
+}
+
+.answer__level--good { color: var(--success); }
+.answer__level--watch { color: var(--accent); }
+.answer__level--attention { color: var(--danger); }
+
+.answer__summary {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: $font-lg;
+  font-weight: $weight-bold;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.answer__facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answer__fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-sm;
+  padding: $space-xs 0;
+  border-bottom: 1px solid var(--border);
+
+  &:first-child {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.answer__fact-text {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+  min-width: 0;
+}
+
+.answer__fact-label {
+  font-size: $font-base;
+  font-weight: $weight-semibold;
+  color: var(--ink);
+}
+
+.answer__fact-label--sentence {
+  font-size: $font-sm;
+  font-weight: $weight-regular;
+  color: var(--ink-muted);
+}
+
+.answer__fact-note {
+  font-size: $font-xs;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.answer__fact-value {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: $font-lg;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.answer__fact-value--watch { color: var(--accent); }
+.answer__fact-value--attention { color: var(--danger); }
+.answer__fact-value--unknown { color: var(--ink-faint); }
+
+.answer__footnote {
+  margin: 0;
+  font-size: $font-xs;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.answer__link {
+  align-self: flex-start;
+  font-size: $font-xs;
+  font-weight: $weight-bold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-decoration: none;
+}

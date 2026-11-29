@@ -1,0 +1,76 @@
+@use 'variables' as *;
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: $font-2xl;
+  font-weight: $weight-bold;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.page-title--centered {
+  width: 100%;
+  text-align: center;
+}
+
+.section-title {
+  font-size: $font-md;
+  font-weight: $weight-bold;
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  font-size: $font-xs;
+  font-weight: $weight-semibold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.display-number {
+  font-family: var(--font-display);
+  font-size: $font-4xl;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.lead {
+  font-size: $font-md;
+  color: var(--ink-muted);
+}
+
+.body-text {
+  font-size: $font-base;
+  color: var(--ink);
+}
+
+.caption {
+  font-size: $font-xs;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.text-muted {
+  color: var(--ink-muted);
+}
+
+.text-danger {
+  color: var(--danger);
+}
+
+// Fitnesslogger "shout": the big editorial headline at the top of a screen.
+.headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: $font-3xl;
+  font-weight: $weight-bold;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.headline__accent {
+  color: var(--accent-bright);
+}

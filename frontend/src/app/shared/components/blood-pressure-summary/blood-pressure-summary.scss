@@ -1,0 +1,7 @@
+@use '../../../../styles/variables' as *;
+
+.slot-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+}

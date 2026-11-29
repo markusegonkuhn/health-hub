@@ -1,0 +1,5 @@
+<nav class="chip-row" [attr.aria-label]="'nav.history' | translate">
+  @for (tab of tabs; track tab.route) {
+    <a class="chip link-plain" routerLinkActive="chip--selected" [routerLink]="tab.route">{{ tab.labelKey | translate }}</a>
+  }
+</nav>

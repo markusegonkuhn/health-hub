@@ -1,0 +1,50 @@
+// Runtime-themeable tokens (CSS custom properties).
+//
+// Fitnesslogger CI: warm off-white editorial surfaces, warm anthracite ink,
+// dark buttons and amber as the accent; Outfit throughout, bundled with the
+// app (no third-party font requests). Status colours stay reserved for the
+// traffic lights. Text pairings are kept at WCAG AA (4.5:1) against --surface and --bg.
+:root {
+  // Surfaces
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --surface-sunken: #f5f3ed;
+  --surface-raised: #ffffff;
+
+  // Ink (warm anthracite, never pure black)
+  --ink: #1c1814;
+  --ink-muted: #6b6557;
+  --ink-faint: #736c5f;
+  --ink-inverse: #ffffff;
+
+  // Lines
+  --border: #e5e0d6;
+  --border-strong: #c9c2b3;
+
+  // Actions: dark ink buttons, warm tints
+  --primary: #1c1814;
+  --primary-strong: #000000;
+  --primary-soft: #ece6da;
+  --primary-tint: #fbf6ec;
+
+  // Accent: amber (eyebrows, active tab, data series)
+  --accent: #b45309;
+  --accent-bright: #d97706;
+
+  // Status
+  --success: #047857;
+  --success-soft: #d9f2e6;
+  --warning: #a35107;
+  --warning-soft: #fcefd9;
+  --danger: #b91c1c;
+  --danger-soft: #fbe4e1;
+
+  // Data series
+  --series-line: #b45309;
+  --series-band: #f7e3c6;
+
+  --focus-ring: #d97706;
+
+  --font-ui: 'Outfit Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}

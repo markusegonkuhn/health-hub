@@ -1,0 +1,11 @@
+@use '../../../../styles/variables' as *;
+
+.weight-entry {
+  display: flex;
+  align-items: flex-end;
+  gap: $space-xs;
+}
+
+.weight-entry__field {
+  flex: 1;
+}

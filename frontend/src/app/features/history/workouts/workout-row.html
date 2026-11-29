@@ -1,0 +1,15 @@
+<div class="list-row__label">
+  <span class="body-text">{{ typeLabel() }} · {{ 'heartRate.minutes' | translate: { minutes: minutes() } }}</span>
+  <span class="caption tabular">
+    {{ startedAt() }}
+    @if (workout().averageHeartRate; as averageHeartRate) {
+      · Ø {{ averageHeartRate }} {{ 'unit.bpm' | translate }}
+    }
+    @if (distanceLabel(); as distance) {
+      · {{ distance }} km
+    }
+    @if (workout().calories; as calories) {
+      · {{ calories }} kcal
+    }
+  </span>
+</div>

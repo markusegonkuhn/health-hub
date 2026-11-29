@@ -1,0 +1,78 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { AuthenticatedUser, AuthResponse } from '../models/api.models';
+
+const TOKEN_STORAGE_KEY = 'healthhub.token';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+
+  private readonly token = signal<string | null>(this.readStoredToken());
+  private readonly user = signal<AuthenticatedUser | null>(null);
+
+  readonly currentUser = this.user.asReadonly();
+
+  getToken(): string | null {
+    return this.token();
+  }
+
+  async login(email: string, password: string): Promise<void> {
+    const response = await firstValueFrom(this.http.post<AuthResponse>('/api/auth/login', { email, password }));
+    this.storeToken(response.token);
+    this.user.set(response.user);
+  }
+
+  /** Leaves the PWA for Google; the server redirects back to /login with the token. */
+  startGoogleSignIn(): void {
+    window.location.assign('/api/auth/google/start');
+  }
+
+  /** Takes over the token the Google sign-in handed back and checks it with the server. */
+  async completeGoogleSignIn(token: string): Promise<boolean> {
+    this.storeToken(token);
+    return this.restoreSession();
+  }
+
+  /** Restores the session on app start; silently clears an expired token. */
+  async restoreSession(): Promise<boolean> {
+    if (!this.token()) {
+      return false;
+    }
+    try {
+      const response = await firstValueFrom(this.http.get<{ user: AuthenticatedUser }>('/api/auth/me'));
+      this.user.set(response.user);
+      return true;
+    } catch {
+      this.clearSession();
+      return false;
+    }
+  }
+
+  logout(): void {
+    this.clearSession();
+    void this.router.navigate(['/login']);
+  }
+
+  private storeToken(token: string): void {
+    this.token.set(token);
+    localStorage.setItem(TOKEN_STORAGE_KEY, token);
+  }
+
+  private clearSession(): void {
+    this.token.set(null);
+    this.user.set(null);
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+  }
+
+  private readStoredToken(): string | null {
+    try {
+      return localStorage.getItem(TOKEN_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
+}

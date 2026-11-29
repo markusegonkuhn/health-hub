@@ -1,0 +1,112 @@
+@use 'variables' as *;
+
+// Big number with its unit, used for blood pressure and live heart rate.
+.metric-value {
+  display: flex;
+  align-items: baseline;
+  gap: $space-2xs;
+}
+
+.metric-value__number {
+  font-family: var(--font-display);
+  font-size: $font-3xl;
+  font-weight: $weight-semibold;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-value__number--huge {
+  font-size: $font-4xl;
+}
+
+.metric-value__unit {
+  font-size: $font-sm;
+  color: var(--ink-muted);
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $space-xs;
+}
+
+.metric-tile {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+  padding: $space-sm;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: $radius-sm;
+}
+
+.metric-tile__label {
+  font-size: $font-xs;
+  color: var(--ink-muted);
+}
+
+.metric-tile__value {
+  font-size: $font-xl;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-tile__meta {
+  font-size: $font-2xs;
+  color: var(--ink-faint);
+}
+
+// Small status pill: normal / attention / missing.
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2xs;
+  padding: $space-3xs $space-xs;
+  border-radius: $radius-pill;
+  font-size: $font-xs;
+  font-weight: $weight-semibold;
+  background: var(--surface-sunken);
+  color: var(--ink-muted);
+}
+
+.status-badge--ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.status-badge--attention {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.status-badge--pending {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+// Hint with reason, e.g. "Ruhepuls seit 7 Tagen 6 bpm über Normal".
+.flag-row {
+  display: flex;
+  gap: $space-xs;
+  padding: $space-sm;
+  border-radius: $radius-sm;
+  background: var(--warning-soft);
+  color: var(--ink);
+  font-size: $font-sm;
+}
+
+.notice {
+  padding: $space-sm;
+  border-radius: $radius-sm;
+  background: var(--primary-tint);
+  border: 1px solid var(--primary-soft);
+  font-size: $font-sm;
+  color: var(--ink);
+}
+
+.notice--danger {
+  background: var(--danger-soft);
+  border-color: var(--danger-soft);
+  color: var(--danger);
+}

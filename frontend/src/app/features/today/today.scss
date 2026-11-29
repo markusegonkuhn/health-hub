@@ -1,0 +1,15 @@
+@use '../../../styles/variables' as *;
+
+.today-header {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  padding: $space-sm 0 $space-xs;
+}
+
+.today-board {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $space-xs;
+  margin: $space-xs 0 $space-md;
+}

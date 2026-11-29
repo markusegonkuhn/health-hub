@@ -1,0 +1,35 @@
+<svg class="chart" role="img" [attr.viewBox]="viewBox" [attr.aria-label]="label()" (pointerleave)="clear()">
+  @for (tick of yTicks(); track tick.value) {
+    <line class="chart__grid" [attr.x1]="plotLeft" [attr.x2]="plotRight" [attr.y1]="tick.y" [attr.y2]="tick.y" />
+    <text class="chart__axis-label" [attr.x]="plotLeft - 6" [attr.y]="tick.y + 3" text-anchor="end">{{ tick.label }}</text>
+  }
+  @for (label of xLabels(); track label.anchor) {
+    <text class="chart__axis-label" [attr.x]="label.x" [attr.y]="plotBottom + 14" [attr.text-anchor]="label.anchor">{{ label.text }}</text>
+  }
+  @for (bar of bars(); track bar.point.x; let index = $index) {
+    <rect
+      class="chart__bar"
+      [class.chart__bar--active]="activeIndex() === index"
+      [attr.x]="bar.x"
+      [attr.y]="bar.y"
+      [attr.width]="bar.width"
+      [attr.height]="bar.height"
+      [attr.rx]="radius"
+    />
+    <!-- Full-height hit target, larger than the bar itself -->
+    <rect
+      class="chart__hit"
+      [attr.x]="bar.x"
+      [attr.y]="plotTop"
+      [attr.width]="bar.width"
+      [attr.height]="plotBottom - plotTop"
+      (pointerenter)="activate(index)"
+      (pointerdown)="activate(index)"
+    />
+  }
+  @if (tooltip(); as tip) {
+    <rect class="chart__tooltip-box" [attr.x]="tip.boxX" [attr.y]="tip.boxY" [attr.width]="tooltipWidth" [attr.height]="tooltipHeight" rx="6" />
+    <text class="chart__tooltip-value" [attr.x]="tip.boxX + 8" [attr.y]="tip.boxY + 15">{{ tip.value }}</text>
+    <text class="chart__tooltip-meta" [attr.x]="tip.boxX + 8" [attr.y]="tip.boxY + 28">{{ tip.at }}</text>
+  }
+</svg>

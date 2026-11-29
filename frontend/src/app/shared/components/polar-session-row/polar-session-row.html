@@ -1,0 +1,31 @@
+<div class="list-row__label">
+  <span class="body-text">
+    {{ 'heartRate.sessionType.' + session().type | translate }} · {{ 'heartRate.minutes' | translate: { minutes: durationMinutes() } }}
+  </span>
+  <span class="caption tabular">
+    {{ startedAtLabel() }}
+    @if (session().summary.meanHeartRate; as meanHeartRate) {
+      · Ø {{ meanHeartRate }} {{ 'unit.bpm' | translate }}
+    }
+    @if (rmssdLabel(); as rmssd) {
+      · {{ 'heartRate.rmssd' | translate: { value: rmssd } }}
+    }
+    @if (artefactPercent() > 0) {
+      · {{ 'heartRate.artefacts' | translate: { percent: artefactPercent() } }}
+    }
+  </span>
+  @if (session().summary.cycleTest; as test) {
+    @if (test.vo2maxMlPerKgMin !== null) {
+      <span class="caption">
+        {{ 'heartRate.cycleTest.result' | translate: { vo2max: test.vo2maxMlPerKgMin, heartRate: test.steadyHeartRate ?? '–', watts: test.watts } }}
+      </span>
+    } @else if (test.problem) {
+      <span class="caption text-attention">{{ 'heartRate.cycleTest.problem.' + test.problem | translate }}</span>
+    }
+  }
+  @if (session().summary.heartRateRecovery; as recovery) {
+    <span class="caption" [class.text-attention]="isRecoveryLow()">
+      {{ 'heartRate.recoveryResult' | translate: { drop: recovery.drop, from: recovery.heartRateAtEnd, to: recovery.heartRateAfter60s } }}
+    </span>
+  }
+</div>

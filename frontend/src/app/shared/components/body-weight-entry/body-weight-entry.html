@@ -1,0 +1,17 @@
+<form class="card stack--tight" (ngSubmit)="save()">
+  <h2 class="section-title">{{ 'bodyWeight.title' | translate }}</h2>
+  <p class="caption">{{ 'bodyWeight.hint' | translate }}</p>
+  <div class="weight-entry">
+    <label class="field weight-entry__field">
+      <span class="field__label">{{ 'bodyWeight.label' | translate }}</span>
+      <input class="input tabular" type="number" inputmode="decimal" step="0.1" min="30" max="250" name="weightKg" required [(ngModel)]="weightKg" />
+    </label>
+    <button class="btn-primary" type="submit" [disabled]="isSaving() || weightKg === null">{{ 'bodyWeight.save' | translate }}</button>
+  </div>
+  @if (savedText(); as text) {
+    <p class="caption" role="status">{{ text }}</p>
+  }
+  @if (errorMessage(); as message) {
+    <p class="notice notice--danger" role="alert">{{ message }}</p>
+  }
+</form>

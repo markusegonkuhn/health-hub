@@ -1,0 +1,63 @@
+// Static design tokens. Runtime-themeable values live in _theme.scss as CSS
+// custom properties; everything here compiles to fixed values.
+
+// Spacing scale — every margin, padding and gap comes from this ramp.
+$space-3xs: 2px;
+$space-2xs: 4px;
+$space-xs: 8px;
+$space-sm: 12px;
+$space-md: 16px;
+$space-lg: 24px;
+$space-xl: 32px;
+$space-2xl: 48px;
+$space-3xl: 64px;
+
+// Type scale
+$font-2xs: 11px;
+$font-xs: 12px;
+$font-sm: 13px;
+$font-base: 15px;
+$font-md: 17px;
+$font-lg: 20px;
+$font-xl: 24px;
+$font-2xl: 32px;
+$font-3xl: 44px;
+$font-4xl: 64px;
+
+// Font weights
+$weight-regular: 400;
+$weight-medium: 500;
+$weight-semibold: 600;
+$weight-bold: 700;
+
+// Radii
+$radius-xs: 6px;
+$radius-sm: 10px;
+$radius-md: 16px;
+$radius-lg: 24px;
+$radius-pill: 999px;
+
+// Elevation
+$shadow-sm: 0 1px 2px rgba(27, 42, 58, 0.07);
+$shadow-md: 0 4px 16px rgba(27, 42, 58, 0.09);
+$shadow-lg: 0 12px 40px rgba(27, 42, 58, 0.16);
+
+// z-index layers
+$z-nav: 30;
+$z-sheet-overlay: 50;
+$z-sheet: 51;
+$z-toast: 100;
+
+// Breakpoints
+$bp-tablet: 640px;
+$bp-desktop: 1024px;
+
+// Layout
+$content-max-width: 480px;
+$bottom-nav-height: 64px;
+$tap-target-min: 44px;
+
+// Motion
+$transition-fast: 120ms ease;
+$transition-base: 200ms ease;
+$transition-sheet: 280ms cubic-bezier(0.32, 0.72, 0, 1);

@@ -1,0 +1,36 @@
+<svg
+  class="chart"
+  role="img"
+  [attr.viewBox]="viewBox"
+  [attr.aria-label]="label()"
+  (pointermove)="trackPointer($event)"
+  (pointerdown)="trackPointer($event)"
+  (pointerleave)="clearPointer()"
+>
+  @if (bandPath()) {
+    <path class="chart__band" [attr.d]="bandPath()" />
+  }
+
+  @for (tick of yTicks(); track tick.value) {
+    <line class="chart__grid" [attr.x1]="plotLeft" [attr.x2]="plotRight" [attr.y1]="tick.y" [attr.y2]="tick.y" />
+    <text class="chart__axis-label" [attr.x]="plotLeft - 6" [attr.y]="tick.y + 3" text-anchor="end">{{ tick.label }}</text>
+  }
+
+  @for (label of xLabels(); track label.anchor) {
+    <text class="chart__axis-label" [attr.x]="label.x" [attr.y]="plotBottom + 14" [attr.text-anchor]="label.anchor">{{ label.text }}</text>
+  }
+
+  @if (markerPosition(); as markerX) {
+    <line class="chart__marker" [attr.x1]="markerX" [attr.x2]="markerX" [attr.y1]="plotTop" [attr.y2]="plotBottom" />
+  }
+
+  <path class="chart__line" [attr.d]="path()" />
+
+  @if (hovered(); as point) {
+    <line class="chart__crosshair" [attr.x1]="point.x" [attr.x2]="point.x" [attr.y1]="plotTop" [attr.y2]="plotBottom" />
+    <circle class="chart__dot" [attr.cx]="point.x" [attr.cy]="point.y" r="4" />
+    <rect class="chart__tooltip-box" [attr.x]="point.boxX" [attr.y]="point.boxY" [attr.width]="tooltipWidth" [attr.height]="tooltipHeight" rx="6" />
+    <text class="chart__tooltip-value" [attr.x]="point.boxX + 8" [attr.y]="point.boxY + 15">{{ point.value }}</text>
+    <text class="chart__tooltip-meta" [attr.x]="point.boxX + 8" [attr.y]="point.boxY + 28">{{ point.at }}</text>
+  }
+</svg>

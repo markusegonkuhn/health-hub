@@ -1,0 +1,63 @@
+<main class="screen stack">
+  <header class="screen-header">
+    <a class="btn-link" routerLink="/history/workouts">{{ 'history.workout.back' | translate }}</a>
+  </header>
+
+  @if (errorMessage(); as message) {
+    <p class="notice notice--danger" role="alert">{{ message }}</p>
+  }
+
+  @if (workout(); as current) {
+    <section class="stack--tight">
+      <h1 class="page-title">{{ typeLabel() }}</h1>
+      <p class="caption">
+        {{ i18n.formatDateTime(current.startTime) }}
+        @if (current.sourceName) {
+          · {{ current.sourceName }}
+        }
+      </p>
+    </section>
+
+    <section class="metric-grid">
+      @for (stat of stats(); track stat.labelKey) {
+        <div class="metric-tile">
+          <span class="metric-tile__label">{{ stat.labelKey | translate }}</span>
+          <span class="metric-tile__value tabular">
+            {{ stat.value }}
+            @if (stat.unit) {
+              <span class="metric-value__unit">{{ stat.unit | translate }}</span>
+            }
+          </span>
+        </div>
+      }
+    </section>
+
+    @if (current.heartRateRecovery; as recovery) {
+      <p class="notice" [class.notice--danger]="isRecoveryLow()">
+        {{ 'heartRate.recoveryResult' | translate: { drop: recovery.drop, from: recovery.heartRateAtEnd, to: recovery.heartRateAfter60s } }}
+      </p>
+    } @else if (heartRatePoints().length > 1) {
+      <p class="caption">{{ 'history.workout.noRecovery' | translate }}</p>
+    }
+
+    <section class="card stack--tight">
+      <h2 class="section-title">{{ 'sessionDetail.chart.heartRate' | translate }}</h2>
+      @if (heartRatePoints().length > 1) {
+        <app-line-chart
+          [points]="heartRatePoints()"
+          [label]="'sessionDetail.chart.heartRate' | translate"
+          [unit]="'unit.bpm' | translate"
+          [yStep]="20"
+          [formatX]="formatElapsed"
+          [maxGap]="maxGap"
+          [markerX]="endSeconds()"
+        />
+        <p class="caption">{{ 'history.workout.endMarker' | translate }}</p>
+      } @else {
+        <p class="caption">{{ 'history.workout.noHeartRate' | translate }}</p>
+      }
+    </section>
+
+    <p class="caption">{{ 'today.disclaimer' | translate }}</p>
+  }
+</main>

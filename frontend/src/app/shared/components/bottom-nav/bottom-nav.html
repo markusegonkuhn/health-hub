@@ -1,0 +1,15 @@
+<nav class="tabbar">
+  @for (item of navigationItems; track item.route) {
+    <a
+      class="tabbar__item"
+      routerLinkActive="tabbar__item--active"
+      [routerLink]="item.route"
+      [attr.aria-label]="item.labelKey | translate"
+    >
+      <svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path [attr.d]="item.iconPath" />
+      </svg>
+      <span class="tabbar__label">{{ item.labelKey | translate }}</span>
+    </a>
+  }
+</nav>

@@ -1,0 +1,142 @@
+@use 'variables' as *;
+
+%button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-xs;
+  min-height: $tap-target-min;
+  padding: $space-xs $space-md;
+  border-radius: $radius-xs;
+  font-size: $font-base;
+  font-weight: $weight-semibold;
+  text-decoration: none;
+  transition: background-color $transition-fast, color $transition-fast, opacity $transition-fast;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  @extend %button-base;
+  background: var(--primary);
+  color: var(--ink-inverse);
+
+  &:hover:not(:disabled) {
+    background: var(--primary-strong);
+  }
+}
+
+.btn-secondary {
+  @extend %button-base;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+
+  &:hover:not(:disabled) {
+    background: var(--surface-sunken);
+  }
+}
+
+.btn-ghost {
+  @extend %button-base;
+  background: transparent;
+  color: var(--primary);
+  padding-inline: $space-sm;
+}
+
+.btn-danger {
+  @extend %button-base;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-link {
+  background: none;
+  color: var(--primary);
+  font-size: $font-sm;
+  font-weight: $weight-medium;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: $space-2xs;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2xs;
+}
+
+.chip {
+  @extend %button-base;
+  min-height: 36px;
+  padding: $space-2xs $space-sm;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: $font-sm;
+  font-weight: $weight-medium;
+}
+
+.chip--selected {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-strong);
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: $tap-target-min;
+  height: $tap-target-min;
+  border-radius: $radius-pill;
+  color: var(--ink-muted);
+
+  &:hover {
+    background: var(--surface-sunken);
+  }
+}
+
+// Fitnesslogger "buzzer": the one big dark call to action of a screen.
+.buzzer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-sm;
+  width: 100%;
+  min-height: $space-3xl + $space-xs;
+  padding: $space-sm $space-lg;
+  border-radius: $radius-xs;
+  background: var(--ink);
+  color: var(--ink-inverse);
+  text-decoration: none;
+  box-shadow: $shadow-sm;
+}
+
+.buzzer__text {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+}
+
+.buzzer__title {
+  font-size: $font-md;
+  font-weight: $weight-bold;
+}
+
+.buzzer__caption {
+  font-size: $font-xs;
+  opacity: 0.75;
+}
+
+.buzzer__arrow {
+  font-size: $font-xl;
+  font-weight: $weight-medium;
+}

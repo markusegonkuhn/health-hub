@@ -1,0 +1,155 @@
+<main class="screen stack">
+  <header class="screen-header">
+    <h1 class="page-title">{{ 'heartRate.title' | translate }}</h1>
+    @if (monitor.connectionState() === 'connected') {
+      <span class="status-badge status-badge--ok">{{ monitor.deviceName() ?? ('heartRate.strap' | translate) }}</span>
+    }
+  </header>
+
+  @switch (monitor.connectionState()) {
+    @case ('unsupported') {
+      <p class="notice notice--danger">{{ 'heartRate.unsupported' | translate }}</p>
+    }
+    @case ('disconnected') {
+      <section class="card stack">
+        <p class="body-text">{{ 'heartRate.connectHint' | translate }}</p>
+        <button class="btn-primary btn-block" type="button" (click)="connect()">{{ 'heartRate.connect' | translate }}</button>
+      </section>
+    }
+    @case ('connecting') {
+      <section class="card row">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="body-text">{{ 'heartRate.connecting' | translate }}</span>
+      </section>
+    }
+    @case ('connected') {
+      <section class="card stack live-card">
+        <div class="live-card__headline">
+          <div class="metric-value">
+            <span class="metric-value__number metric-value__number--huge">{{ monitor.heartRate() ?? '–' }}</span>
+            <span class="metric-value__unit">{{ 'unit.bpm' | translate }}</span>
+          </div>
+          @if (monitor.signalProblem(); as problem) {
+            <p class="notice">{{ 'heartRate.signalProblem.' + problem | translate }}</p>
+          }
+          <div class="live-card__hrv">
+            <span class="metric-tile__label">{{ 'heartRate.liveHrv' | translate }}</span>
+            <span class="metric-tile__value">{{ liveRmssdLabel() ?? '–' }}</span>
+            <span class="metric-tile__meta">{{ 'heartRate.liveHrvHint' | translate }}</span>
+          </div>
+        </div>
+
+        <div class="stack--tight">
+          <span class="metric-tile__label">{{ 'heartRate.chart.liveHeartRate' | translate }}</span>
+          <app-line-chart
+            [points]="monitor.liveHeartRates()"
+            [label]="'heartRate.chart.liveHeartRate' | translate"
+            [unit]="'unit.bpm' | translate"
+            [yStep]="10"
+            [xDomain]="liveXDomain()"
+            [formatX]="formatTimeAgo"
+            [maxGap]="5000"
+          />
+        </div>
+
+        <div class="stack--tight">
+          <span class="metric-tile__label">{{ 'heartRate.chart.liveTachogram' | translate }}</span>
+          <app-line-chart
+            [points]="monitor.liveRrIntervals()"
+            [label]="'heartRate.chart.liveTachogram' | translate"
+            [unit]="'unit.ms' | translate"
+            [yStep]="100"
+            [xDomain]="liveXDomain()"
+            [formatX]="formatTimeAgo"
+            [maxGap]="5000"
+          />
+          <p class="caption">{{ 'heartRate.chart.tachogramHint' | translate }}</p>
+        </div>
+
+        @if (monitor.isRecording()) {
+          <p class="caption tabular">
+            {{ 'heartRate.recordingStatus' | translate: { elapsed: elapsedLabel(), beats: monitor.beatCount() } }}
+          </p>
+
+          @if (cycleTestMinute(); as minute) {
+            <p class="notice">
+              {{ 'heartRate.cycleTest.progress' | translate: { minute: minute, watts: cycleWatts } }}
+            </p>
+          }
+
+          @if (recoverySecondsLeft(); as secondsLeft) {
+            <p class="notice">{{ 'heartRate.recoveryCountdown' | translate: { seconds: secondsLeft } }}</p>
+          } @else if (recoverySecondsLeft() === 0) {
+            <p class="notice">{{ 'heartRate.recoveryDone' | translate }}</p>
+          } @else if (monitor.recordingType() === 'training') {
+            <button class="btn-secondary btn-block" type="button" (click)="markExertionEnd()">
+              {{ 'heartRate.markExertionEnd' | translate }}
+            </button>
+          }
+
+          <button class="btn-primary btn-block" type="button" [disabled]="isSaving()" (click)="stopRecording()">
+            {{ 'heartRate.stopAndSave' | translate }}
+          </button>
+        } @else {
+          <div class="chip-row">
+            @for (type of sessionTypes; track type) {
+              <button type="button" class="chip" [class.chip--selected]="selectedType() === type" (click)="selectType(type)">
+                {{ 'heartRate.sessionType.' + type | translate }}
+              </button>
+            }
+          </div>
+          <p class="caption">{{ 'heartRate.sessionHint.' + selectedType() | translate }}</p>
+          @if (selectedType() === 'cycle-test') {
+            <div class="cycle-test-inputs">
+              <label class="field">
+                <span class="field__label">{{ 'heartRate.cycleTest.watts' | translate }}</span>
+                <input class="input tabular" type="number" inputmode="numeric" min="25" max="500" step="5" name="cycleWatts" [(ngModel)]="cycleWatts" />
+              </label>
+              <label class="field">
+                <span class="field__label">{{ 'heartRate.cycleTest.bodyWeight' | translate }}</span>
+                <input class="input tabular" type="number" inputmode="decimal" min="30" max="250" step="0.5" name="cycleBodyWeight" [(ngModel)]="cycleBodyWeightKg" />
+              </label>
+            </div>
+          }
+          <button class="btn-primary btn-block" type="button" (click)="startRecording()">
+            {{ 'heartRate.startRecording' | translate }}
+          </button>
+          <button class="btn-ghost" type="button" (click)="monitor.disconnect()">{{ 'heartRate.disconnect' | translate }}</button>
+        }
+      </section>
+    }
+  }
+
+  @if (errorMessage(); as message) {
+    <p class="notice notice--danger" role="alert">{{ message }}</p>
+  }
+
+  @if (unsavedRecording()) {
+    <button class="btn-primary btn-block" type="button" [disabled]="isSaving()" (click)="retrySave()">
+      {{ 'heartRate.retrySave' | translate }}
+    </button>
+  }
+
+  @if (lastSaved(); as saved) {
+    <section class="card stack">
+      <h2 class="section-title">{{ 'heartRate.savedTitle' | translate }}</h2>
+      <a class="link-plain" [routerLink]="['/heart-rate', saved._id]">
+        <app-polar-session-row [session]="saved" />
+      </a>
+    </section>
+  }
+
+  <section class="card card--flush">
+    <h2 class="section-title list-heading">{{ 'heartRate.historyTitle' | translate }}</h2>
+    @for (session of sessions(); track session._id) {
+      <div class="list-row">
+        <a class="link-plain" [routerLink]="['/heart-rate', session._id]">
+          <app-polar-session-row [session]="session" />
+        </a>
+        <button class="btn-link" type="button" (click)="deleteSession(session)">{{ 'common.delete' | translate }}</button>
+      </div>
+    } @empty {
+      <p class="empty-state">{{ 'heartRate.noSessionsYet' | translate }}</p>
+    }
+  </section>
+</main>

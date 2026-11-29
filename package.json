@@ -1,0 +1,19 @@
+{
+  "name": "health-hub",
+  "version": "0.1.0",
+  "description": "Health Hub - personal cardiovascular dashboard (PWA)",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "install:all": "cd server && npm install && cd ../frontend && npm install",
+    "start": "concurrently \"npm run frontend\" \"npm run server:dev\"",
+    "frontend": "cd frontend && npm start",
+    "server": "cd server && npm start",
+    "server:dev": "cd server && npm run dev",
+    "test": "cd server && npm test",
+    "build": "cd server && npm run build && cd ../frontend && npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}

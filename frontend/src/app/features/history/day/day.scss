@@ -1,0 +1,21 @@
+@use '../../../../styles/variables' as *;
+
+.day-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-xs;
+  text-align: center;
+}
+
+.stage-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $space-xs;
+}
+
+.stage-summary__item {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+}

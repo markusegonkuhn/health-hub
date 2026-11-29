@@ -1,0 +1,131 @@
+# Health Hub
+
+A self-hosted, single-user cardiovascular dashboard (PWA) that answers four questions from
+wearable and home measurements, using only markers with solid evidence behind them:
+
+1. **How is my heart doing?** Home blood pressure (ESH protocol), resting heart rate, heart
+   rhythm (premature-beat pattern from Polar H10 RR intervals), body weight, lipids and glucose.
+2. **How fit am I right now?** VO2max (Åstrand-Rhyming cycle test with the H10, otherwise
+   estimated from resting and maximum heart rate), heart rate recovery after exercise (HRR60),
+   weekly activity against the WHO targets.
+3. **Is something off?** An early warning when several night signals (resting heart rate, HRV,
+   skin temperature, respiratory rate) deviate from *your own* normal at the same time, plus sleep
+   duration and regularity.
+4. **How am I developing over months?** Long-term comparisons against your own baseline and
+   against absolute risk limits.
+
+Each question is answered with one sentence and a traffic light; the details show the values,
+the thresholds and where they come from. Everything is measured against your personal normal
+range, not against population scores.
+
+> **Not a medical device.** Health Hub is for self-observation. It does not diagnose anything.
+> If something looks unusual, talk to a doctor.
+
+The user interface is **German** (all strings live in one i18n file, see below). Code, API and
+comments are in English.
+
+## Data sources
+
+| Source | How | Data |
+|---|---|---|
+| Fitbit (tested with Fitbit Air) | Google Health API (OAuth), hourly sync | Resting heart rate, HRV, sleep, skin temperature, SpO2, respiratory rate, steps, workouts |
+| Polar H10 chest strap | Web Bluetooth straight from the PWA (Chrome on Android or desktop) | Heart rate, RR intervals → RMSSD, rhythm, HRR60, cycle test |
+| Blood pressure monitor | Photo of the display, read by the Claude API and always confirmed by you; or typed in | Systolic, diastolic, pulse |
+| Manual entries | Forms in the app | Body weight, lab results, day tags (alcohol, late training, …) |
+
+The reasoning behind every metric and threshold, with sources, is in
+[docs/concept.md](docs/concept.md) and [docs/auswertung.md](docs/auswertung.md) (German).
+
+## Stack
+
+Angular 22 (standalone components, signals, PWA) · Node.js / Express / TypeScript ·
+MongoDB (Mongoose) · JWT auth for a single owner account.
+
+```
+server/    Express API: modules/<feature>/{router,controller,service}.ts, pure math in utilities/
+frontend/  Angular PWA: thin components, logic in core/services, pure functions in core/helpers
+docs/      Concept and evidence notes
+```
+
+## Getting started
+
+Requirements: Node.js ≥ 22.22, MongoDB, Chrome for the H10 features.
+
+```bash
+npm install && npm run install:all
+cp server/.env.example server/.env   # set at least JWT_SECRET, OWNER_EMAIL, OWNER_PASSWORD
+npm start                            # PWA on :4200, API on :4330 (proxied under /api)
+npm test                             # backend unit tests
+```
+
+The owner account is created on first start from `OWNER_EMAIL` / `OWNER_PASSWORD`.
+Set `OWNER_BIRTH_YEAR` to enable the age-based fitness thresholds. All settings are documented
+in [server/.env.example](server/.env.example).
+
+### Fitbit via the Google Health API (optional)
+
+The old Fitbit Web API was shut down in November 2026; data now comes through Google.
+You need your own Google Cloud project:
+
+1. Create a project and enable the **Google Health API** (`health.googleapis.com`).
+2. OAuth consent screen: type *External*, status *Testing*, add your Google account as a test user.
+3. Create an OAuth client of type *Web application* with the redirect URI
+   `<APP_URL>/api/google-health/callback` (locally `http://localhost:4200/api/google-health/callback`).
+4. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` into `server/.env`.
+5. Sign in to the Google Health app once, then connect under *Verbindungen* in the PWA.
+
+In testing mode Google expires the refresh token after 7 days; the PWA then asks you to
+reconnect. Raw API responses are archived per source and day, so metrics can be recomputed later.
+
+### Polar H10
+
+Open *H10*, put on the strap (moisten the electrodes), connect and pick a session type
+(training, rest, morning measurement, cycle test). The screen stays on while recording (Wake
+Lock), and only the app in the foreground holds the strap, so it can be shared with a second app.
+Web Bluetooth works in Chrome on Android and desktop, not on iOS.
+
+### Blood pressure from a photo (optional)
+
+With `ANTHROPIC_API_KEY` set, the server reads the monitor's display from a photo (model
+`ANTHROPIC_MODEL`, default `claude-opus-5-5`). The result is only a suggestion and is always
+confirmed in the app. Without a key, values are typed in by hand.
+
+## API
+
+All endpoints except login live behind the JWT and are filtered by user.
+
+| Prefix | Purpose |
+|---|---|
+| `/api/auth` | Login (password or Google), current user |
+| `/api/status` | The four answers with level, sentence and facts |
+| `/api/blood-pressure` | Measurements, photo recognition, ESH weekly summary |
+| `/api/polar-sessions` | H10 recordings with RR intervals and derived summary |
+| `/api/google-health` | Connection status, OAuth, manual sync |
+| `/api/metrics` | Metrics with personal normal range, early warning |
+| `/api/history` | Trends, day view, workouts |
+| `/api/load` | Training load against recovery |
+| `/api/journal` | Day tags and their effect on the following night |
+| `/api/body-weight` · `/api/lab-results` | Manual entries |
+
+## Translations
+
+Every user-facing string is in `frontend/src/app/core/i18n/translations.de.ts`; the backend only
+returns `{ errorKey }`. Adding a language means adding one file with the same keys.
+
+## Privacy
+
+Health data is special-category data under GDPR (Art. 9). The PWA makes no third-party requests,
+has no analytics and ships its fonts itself. Measurements are never logged. The only external
+services are the Google Health API and, if enabled, the Claude API for photo recognition.
+Blood pressure photos are stored in `server/data/` (gitignored).
+
+## Deployment
+
+Any Node host with MongoDB and a reverse proxy works. The repository contains two scripts for a
+PM2 setup: `update.sh` runs on the server (pull, `npm ci`, build, `pm2 restart`), and
+`deploy-remote.sh` pushes and then runs it over SSH. Copy `deploy.env.example` to `deploy.env`
+(gitignored) and fill in your server.
+
+## License
+
+[MIT](LICENSE)

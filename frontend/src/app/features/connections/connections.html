@@ -1,0 +1,102 @@
+<main class="screen stack">
+  <header class="screen-header">
+    <h1 class="page-title">{{ 'connections.title' | translate }}</h1>
+  </header>
+
+  @if (message(); as text) {
+    <p class="notice" role="status">{{ text }}</p>
+  }
+
+  <section class="card stack">
+    <div class="card-header">
+      <h2 class="section-title">{{ 'connections.google.title' | translate }}</h2>
+      @if (status(); as currentStatus) {
+        @if (currentStatus.requiresReconnect) {
+          <span class="status-badge status-badge--attention">{{ 'connections.google.reconnectRequired' | translate }}</span>
+        } @else if (currentStatus.isConnected) {
+          <span class="status-badge status-badge--ok">{{ 'connections.connected' | translate }}</span>
+        } @else {
+          <span class="status-badge">{{ 'connections.notConnected' | translate }}</span>
+        }
+      }
+    </div>
+    <p class="caption">{{ 'connections.google.description' | translate }}</p>
+
+    @if (status(); as currentStatus) {
+      @if (!currentStatus.isConfigured) {
+        <p class="notice notice--danger">{{ 'connections.google.notConfigured' | translate }}</p>
+      } @else if (!currentStatus.isConnected || currentStatus.requiresReconnect) {
+        <button class="btn-primary btn-block" type="button" [disabled]="isBusy()" (click)="connectGoogle()">
+          {{ 'connections.google.connect' | translate }}
+        </button>
+        <p class="caption">{{ 'connections.google.testingHint' | translate }}</p>
+      } @else {
+        @if (currentStatus.isSyncing) {
+          <div class="row">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="caption">
+              {{ (currentStatus.isBackfilled ? 'connections.google.syncRunning' : 'connections.google.backfillRunning') | translate }}
+            </span>
+          </div>
+        } @else if (currentStatus.lastSyncAt) {
+          <p class="caption">{{ 'connections.google.lastSync' | translate: { time: i18n.formatDateTime(currentStatus.lastSyncAt) } }}</p>
+        }
+
+        @for (failed of failedSources(); track failed.source) {
+          <p class="notice notice--danger" [title]="failed.errorMessage">
+            {{ 'connections.google.sourceFailed' | translate: { source: 'archive.source.' + failed.source | translate } }}
+          </p>
+        }
+
+        @if (currentStatus.archive.length > 0) {
+          <div class="archive-table">
+            <div class="archive-table__head row--spread">
+              <span class="eyebrow">{{ 'connections.archive.title' | translate }}</span>
+              <span class="caption tabular">{{ 'connections.archive.total' | translate: { points: formatCount(totalArchivedPoints()) } }}</span>
+            </div>
+            @for (source of currentStatus.archive; track source.source) {
+              <div class="archive-table__row">
+                <span class="caption">{{ 'archive.source.' + source.source | translate }}</span>
+                <span class="caption tabular archive-table__numbers">
+                  {{ 'connections.archive.days' | translate: { days: source.days } }} ·
+                  {{ formatCount(source.points) }}
+                </span>
+                <span class="metric-tile__meta">{{ i18n.formatDayWithYear(source.firstDay) }} – {{ i18n.formatDayWithYear(source.lastDay) }}</span>
+              </div>
+            }
+          </div>
+        }
+
+        <div class="dialog__actions">
+          <button class="btn-secondary" type="button" [disabled]="isBusy()" (click)="disconnectGoogle()">
+            {{ 'connections.google.disconnect' | translate }}
+          </button>
+          <button class="btn-primary" type="button" [disabled]="isBusy() || currentStatus.isSyncing" (click)="syncNow()">
+            {{ 'connections.google.syncNow' | translate }}
+          </button>
+        </div>
+      }
+    }
+  </section>
+
+  <section class="card stack">
+    <div class="card-header">
+      <h2 class="section-title">{{ 'connections.polar.title' | translate }}</h2>
+      @if (monitor.connectionState() === 'connected') {
+        <span class="status-badge status-badge--ok">{{ 'connections.connected' | translate }}</span>
+      }
+    </div>
+    @if (monitor.connectionState() === 'unsupported') {
+      <p class="notice notice--danger">{{ 'heartRate.unsupported' | translate }}</p>
+    } @else {
+      <p class="caption">{{ 'connections.polar.description' | translate }}</p>
+    }
+  </section>
+
+  <section class="card stack">
+    <h2 class="section-title">{{ 'connections.bloodPressure.title' | translate }}</h2>
+    <p class="caption">{{ 'connections.bloodPressure.description' | translate }}</p>
+  </section>
+
+  <button class="btn-ghost" type="button" (click)="logout()">{{ 'connections.logout' | translate }}</button>
+</main>

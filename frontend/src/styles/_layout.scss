@@ -1,0 +1,86 @@
+@use 'variables' as *;
+
+$standalone-safe-top: 48px;
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  flex: 1;
+  width: 100%;
+  max-width: $content-max-width;
+  margin: 0 auto;
+  // The bar is as tall as its items plus the home indicator, so the content
+  // has to clear both — reserving only the item height hid the last card
+  // behind it on a phone.
+  padding: $space-sm $space-sm
+    calc(#{$bottom-nav-height} + #{$space-lg} + env(safe-area-inset-bottom, 0px));
+  padding-top: calc(#{$space-sm} + env(safe-area-inset-top, 0px));
+}
+
+// Installed on a phone the app draws under the status bar. env() is 0 in some
+// WebViews, so we keep a minimum that clears the clock even then.
+@media (display-mode: standalone) {
+  .screen {
+    padding-top: calc(#{$space-sm} + max(#{$standalone-safe-top}, env(safe-area-inset-top, 0px)));
+  }
+}
+
+html.is-standalone .screen {
+  padding-top: calc(#{$space-sm} + max(#{$standalone-safe-top}, env(safe-area-inset-top, 0px)));
+}
+
+.screen--centered {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: calc(#{$space-2xl} + env(safe-area-inset-bottom));
+}
+
+.screen-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-sm;
+  margin-bottom: $space-sm;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+}
+
+.stack--tight {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+}
+
+.stack--loose {
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+}
+
+.row--spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-sm;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  border: none;
+}

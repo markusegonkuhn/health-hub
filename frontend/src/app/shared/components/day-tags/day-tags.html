@@ -1,0 +1,21 @@
+<section class="card stack--tight">
+  <h2 class="section-title">{{ headingKey() | translate }}</h2>
+  <div class="chip-row">
+    @for (tag of allTags; track tag) {
+      <button
+        type="button"
+        class="chip"
+        [class.chip--selected]="isSelected(tag)"
+        [attr.aria-pressed]="isSelected(tag)"
+        [disabled]="isSaving()"
+        (click)="toggle(tag)"
+      >
+        {{ 'dayTags.tag.' + tag | translate }}
+      </button>
+    }
+  </div>
+  @if (errorMessage(); as message) {
+    <p class="notice notice--danger" role="alert">{{ message }}</p>
+  }
+  <p class="caption">{{ 'dayTags.hint' | translate }}</p>
+</section>

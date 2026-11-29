@@ -1,0 +1,37 @@
+<section class="answer">
+  <div class="answer__head">
+    <span class="answer__kicker">
+      <span class="answer__number">{{ sectionNumber() }}</span>
+      {{ questionKey() | translate }}
+    </span>
+    <span class="answer__level" [class]="'answer__level--' + answer().level">
+      {{ 'status.level.' + answer().level | translate }}
+    </span>
+  </div>
+
+  <p class="answer__summary">{{ summary() }}</p>
+
+  <ul class="answer__facts">
+    @for (fact of facts(); track $index) {
+      <li class="answer__fact">
+        <div class="answer__fact-text">
+          <span class="answer__fact-label" [class.answer__fact-label--sentence]="!fact.value">{{ fact.label }}</span>
+          @if (fact.note) {
+            <span class="answer__fact-note">{{ fact.note }}</span>
+          }
+        </div>
+        @if (fact.value) {
+          <span class="answer__fact-value" [class]="'answer__fact-value--' + (fact.level ?? 'neutral')">{{ fact.value }}</span>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (noteKey(); as note) {
+    <p class="answer__footnote">{{ note | translate }}</p>
+  }
+
+  @if (detailsLink(); as link) {
+    <a class="answer__link" [routerLink]="link">{{ 'status.details' | translate }} →</a>
+  }
+</section>

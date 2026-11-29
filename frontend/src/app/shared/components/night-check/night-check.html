@@ -1,0 +1,72 @@
+<section class="card stack">
+  <div class="card-header">
+    <h2 class="section-title">{{ 'nightCheck.title' | translate }}</h2>
+    @if (latest(); as night) {
+      <span
+        class="status-badge"
+        [class.status-badge--ok]="night.level === 'normal'"
+        [class.status-badge--pending]="night.level === 'attention'"
+        [class.status-badge--attention]="night.level === 'warning'"
+      >
+        {{ 'nightCheck.level.' + night.level | translate }}
+      </span>
+    }
+  </div>
+
+  @if (warning().isDataGap) {
+    <p class="notice notice--danger">
+      @if (warning().nightsWithoutData; as nights) {
+        {{ 'nightCheck.dataGap' | translate: { nights: nights } }}
+      } @else {
+        {{ 'nightCheck.noData' | translate }}
+      }
+    </p>
+  }
+
+  @if (latest(); as night) {
+    <p class="caption">{{ 'nightCheck.nightOf' | translate: { day: formatDay(night.day) } }}</p>
+
+    <div class="night-check__rows">
+      @for (row of rows(); track row.type) {
+        <div class="night-check__row">
+          <span class="body-text">{{ 'metric.name.' + row.type | translate }}</span>
+          <span class="body-text tabular">{{ row.value }} {{ 'metric.unit.' + row.type | translate }}</span>
+          <span class="caption tabular" [class.text-attention]="row.isNotable">{{ row.difference }}</span>
+        </div>
+      }
+      @if (sleepRow(); as sleep) {
+        <div class="night-check__row">
+          <span class="night-check__label">
+            <span class="body-text">{{ 'nightCheck.sleep' | translate }}</span>
+            <span class="caption tabular">{{ sleep.window }}</span>
+            @if (sleep.averages) {
+              <span class="caption tabular">{{ sleep.averages }}</span>
+            }
+          </span>
+          <span class="body-text tabular">{{ sleep.duration }}</span>
+          <span class="caption" [class.text-attention]="sleep.isNotable">{{ sleep.verdictKey | translate }}</span>
+        </div>
+      }
+    </div>
+
+    @if (night.level !== 'normal') {
+      <p class="notice" [class.notice--danger]="night.level === 'warning'">{{ 'nightCheck.advice.' + night.level | translate }}</p>
+    }
+
+    <div class="stack--tight">
+      <div class="night-check__history" role="img" [attr.aria-label]="'nightCheck.historyLabel' | translate: { count: attentionNights() }">
+        @for (entry of warning().recentNights; track entry.day) {
+          <span
+            class="night-check__night"
+            [class.night-check__night--attention]="entry.level === 'attention'"
+            [class.night-check__night--warning]="entry.level === 'warning'"
+            [attr.title]="formatDay(entry.day)"
+          ></span>
+        }
+      </div>
+      <p class="caption">{{ 'nightCheck.historyLabel' | translate: { count: attentionNights() } }}</p>
+    </div>
+  }
+
+  <p class="caption">{{ 'nightCheck.explanation' | translate }}</p>
+</section>

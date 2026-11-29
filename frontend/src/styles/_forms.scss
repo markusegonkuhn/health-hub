@@ -1,0 +1,198 @@
+@use 'variables' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2xs;
+}
+
+.field__label {
+  font-size: $font-sm;
+  font-weight: $weight-medium;
+  color: var(--ink-muted);
+}
+
+.field__hint {
+  font-size: $font-xs;
+  color: var(--ink-faint);
+}
+
+.input {
+  width: 100%;
+  min-height: $tap-target-min;
+  padding: $space-xs $space-sm;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: $radius-sm;
+  font-size: $font-base;
+  transition: border-color $transition-fast;
+
+  &:focus {
+    border-color: var(--primary);
+    outline: none;
+  }
+
+  &::placeholder {
+    color: var(--ink-faint);
+  }
+}
+
+.input--textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.date-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.date-field__control {
+  position: relative;
+  padding-right: 44px;
+}
+
+.date-field__icon {
+  position: absolute;
+  right: $space-sm;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.date-field__control::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+}
+
+.stepper__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: $radius-pill;
+  background: var(--surface);
+  font-size: $font-md;
+  line-height: 1;
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.stepper__value {
+  min-width: 64px;
+  text-align: center;
+  font-size: $font-base;
+  font-weight: $weight-semibold;
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+  border-radius: $radius-pill;
+  background: var(--border-strong);
+  transition: background-color $transition-base;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: $shadow-sm;
+    transition: transform $transition-base;
+  }
+}
+
+.switch--on {
+  background: var(--primary);
+
+  &::after {
+    transform: translateX(20px);
+  }
+}
+
+// Consent row: the box stays aligned with the first line of a long text.
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-xs;
+  cursor: pointer;
+}
+
+.consent__box {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: $space-3xs;
+  accent-color: var(--primary);
+}
+
+.consent__text {
+  font-size: $font-xs;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.form-error {
+  padding: $space-xs $space-sm;
+  background: var(--danger-soft);
+  border-radius: $radius-sm;
+  color: var(--danger);
+  font-size: $font-sm;
+}
+
+// A third hue would break the two-colour scheme, and a saved setting does not
+// need a traffic light — the sunken surface reads as "noted" on its own.
+.form-success {
+  padding: $space-xs $space-sm;
+  background: var(--surface-sunken);
+  border-radius: $radius-sm;
+  color: var(--ink);
+  font-size: $font-sm;
+}
+
+// Checkbox with a label that may wrap over two lines.
+.check-field {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-xs;
+  font-size: $font-sm;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.check-field__box {
+  flex: none;
+  width: $space-md + $space-2xs;
+  height: $space-md + $space-2xs;
+  margin: $space-3xs 0 0;
+  accent-color: var(--primary);
+}

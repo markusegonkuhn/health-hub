@@ -1,0 +1,49 @@
+import path from 'path';
+
+const DEFAULT_PORT = 4330;
+
+const readList = (value: string | undefined, fallback: string): string[] =>
+    (value || fallback)
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean);
+
+const appUrl = (process.env.APP_URL || 'http://localhost:4200').replace(/\/$/, '');
+
+export const appConfig = {
+    port: Number(process.env.PORT) || DEFAULT_PORT,
+    mongoUri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/healthhub',
+    jwtSecret: process.env.JWT_SECRET || 'change-me-in-production',
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '180d',
+    corsOrigins: readList(process.env.CORS_ORIGINS, 'http://localhost:4200'),
+    /** Public origin of the PWA; OAuth callbacks land there and redirect back into it. */
+    appUrl,
+    timezone: process.env.TZ_NAME || 'Europe/Berlin',
+    /** Single-user app: the owner account is created from these on first start. */
+    owner: {
+        email: (process.env.OWNER_EMAIL || '').trim().toLowerCase(),
+        password: process.env.OWNER_PASSWORD || '',
+        /** For age-based fitness thresholds; null leaves them out. */
+        birthYear: Number(process.env.OWNER_BIRTH_YEAR) || null
+    },
+    /** Photos of the blood pressure display, kept for traceability. */
+    photoDirectory: path.resolve(process.env.PHOTO_DIR || 'data/bp-photos'),
+    anthropic: {
+        apiKey: (process.env.ANTHROPIC_API_KEY || '').trim(),
+        model: process.env.ANTHROPIC_MODEL || 'claude-opus-5-5'
+    },
+    google: {
+        clientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
+        clientSecret: (process.env.GOOGLE_CLIENT_SECRET || '').trim(),
+        redirectUri: process.env.GOOGLE_REDIRECT_URI || `${appUrl}/api/google-health/callback`,
+        signInRedirectUri: `${appUrl}/api/auth/google/callback`,
+        syncCron: process.env.GOOGLE_SYNC_CRON || '17 * * * *',
+        /** How far back the first sync reaches; later syncs only fetch the gap. */
+        initialSyncDays: Number(process.env.GOOGLE_INITIAL_SYNC_DAYS) || 60
+    }
+};
+
+export const isPhotoRecognitionEnabled = (): boolean => appConfig.anthropic.apiKey !== '';
+
+export const isGoogleHealthConfigured = (): boolean =>
+    appConfig.google.clientId !== '' && appConfig.google.clientSecret !== '';

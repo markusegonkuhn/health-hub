@@ -1,0 +1,13 @@
+<svg class="chart" role="img" [attr.viewBox]="viewBox" [attr.aria-label]="label()">
+  @for (row of rows(); track row.type) {
+    <line class="chart__grid" [attr.x1]="plotLeft" [attr.x2]="plotRight" [attr.y1]="row.y" [attr.y2]="row.y" />
+    <text class="chart__axis-label" [attr.x]="plotLeft - 6" [attr.y]="row.y + 3" text-anchor="end">{{ row.label }}</text>
+  }
+  @for (block of deepBlocks(); track block.x) {
+    <rect class="chart__band" [attr.x]="block.x" [attr.y]="block.y" [attr.width]="block.width" [attr.height]="block.height" rx="2" />
+  }
+  <path class="chart__line" [attr.d]="path()" />
+  @for (label of timeLabels(); track label.anchor) {
+    <text class="chart__axis-label" [attr.x]="label.x" [attr.y]="plotBottom + 14" [attr.text-anchor]="label.anchor">{{ label.text }}</text>
+  }
+</svg>

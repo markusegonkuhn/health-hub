@@ -1,0 +1,40 @@
+<main class="screen screen--centered">
+  <section class="card stack">
+    <p class="eyebrow">{{ 'app.name' | translate }}</p>
+    <h1 class="page-title">{{ 'login.title' | translate }}</h1>
+
+    <button class="btn-primary btn-block" type="button" [disabled]="isSubmitting()" (click)="signInWithGoogle()">
+      {{ 'login.withGoogle' | translate }}
+    </button>
+    <p class="caption">{{ 'login.ownerOnly' | translate }}</p>
+
+    @if (errorMessage(); as message) {
+      <p class="notice notice--danger" role="alert">{{ message }}</p>
+    }
+
+    @if (isPasswordFormVisible()) {
+      <form class="stack password-form" (ngSubmit)="submit()">
+        <label class="field">
+          <span class="field__label">{{ 'login.email' | translate }}</span>
+          <input class="input" type="email" name="email" autocomplete="username" required [(ngModel)]="email" />
+        </label>
+        <label class="field">
+          <span class="field__label">{{ 'login.password' | translate }}</span>
+          <input
+            class="input"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            [(ngModel)]="password"
+          />
+        </label>
+        <button class="btn-secondary btn-block" type="submit" [disabled]="isSubmitting()">
+          {{ 'login.submit' | translate }}
+        </button>
+      </form>
+    } @else {
+      <button class="btn-link" type="button" (click)="showPasswordForm()">{{ 'login.withPassword' | translate }}</button>
+    }
+  </section>
+</main>

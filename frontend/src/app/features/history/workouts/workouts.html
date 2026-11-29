@@ -1,0 +1,36 @@
+<main class="screen stack">
+  <header class="screen-header">
+    <h1 class="page-title">{{ 'history.title' | translate }}</h1>
+  </header>
+  <app-history-tabs />
+
+  @if (workouts(); as all) {
+    <div class="chip-row">
+      <button type="button" class="chip" [class.chip--selected]="selectedType() === allTypes" (click)="selectType(allTypes)">
+        {{ 'history.workouts.all' | translate: { count: all.length } }}
+      </button>
+      @for (filter of typeFilters(); track filter.type) {
+        <button type="button" class="chip" [class.chip--selected]="selectedType() === filter.type" (click)="selectType(filter.type)">
+          {{ filter.label }} ({{ filter.count }})
+        </button>
+      }
+    </div>
+
+    <section class="card card--flush">
+      @for (workout of visibleWorkouts(); track workout.id) {
+        <a class="list-row link-plain" [routerLink]="['/history/workouts', workout.id]">
+          <app-workout-row [workout]="workout" />
+          <span class="caption" aria-hidden="true">›</span>
+        </a>
+      } @empty {
+        <p class="empty-state">{{ 'history.workouts.empty' | translate }}</p>
+      }
+    </section>
+    <p class="caption">{{ 'history.workouts.hint' | translate }}</p>
+  } @else {
+    <div class="row">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="caption">{{ 'common.loading' | translate }}</span>
+    </div>
+  }
+</main>

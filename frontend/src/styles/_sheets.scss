@@ -1,0 +1,94 @@
+@use 'variables' as *;
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: $z-sheet-overlay;
+  background: rgba(28, 24, 20, 0.4);
+  animation: sheet-fade-in $transition-base;
+}
+
+.sheet {
+  position: fixed;
+  z-index: $z-sheet;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 88dvh;
+  width: 100%;
+  max-width: $content-max-width;
+  margin: 0 auto;
+  padding: $space-xs $space-md calc(#{$space-lg} + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-radius: $radius-lg $radius-lg 0 0;
+  box-shadow: $shadow-lg;
+  overflow-y: auto;
+  animation: sheet-slide-up $transition-sheet;
+}
+
+.sheet__grabber {
+  width: 40px;
+  height: 4px;
+  margin: $space-2xs auto $space-md;
+  border-radius: $radius-pill;
+  background: var(--border-strong);
+}
+
+.sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-sm;
+  margin-bottom: $space-md;
+}
+
+.sheet__footer {
+  display: flex;
+  gap: $space-xs;
+  margin-top: $space-lg;
+}
+
+@keyframes sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+// Centred popup for a short decision — used by the dashboard and the
+// daily trackers, which is why it lives here and not in either of them.
+.dialog {
+  position: fixed;
+  z-index: $z-sheet;
+  top: 50%;
+  left: 50%;
+  width: calc(100% - #{$space-lg * 2});
+  max-width: 360px;
+  padding: $space-md;
+  background: var(--surface);
+  border-radius: $radius-md;
+  box-shadow: $shadow-lg;
+  transform: translate(-50%, -50%);
+}
+
+.dialog__actions {
+  display: flex;
+  gap: $space-xs;
+  margin-top: $space-md;
+}
+
+.dialog__actions .btn-secondary,
+.dialog__actions .btn-primary {
+  flex: 1;
+}

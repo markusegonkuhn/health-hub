@@ -1,0 +1,38 @@
+<main class="screen stack">
+  <header class="screen-header">
+    <h1 class="page-title">{{ 'labResults.title' | translate }}</h1>
+  </header>
+
+  @switch (labResult()) {
+    @case (undefined) {
+      <div class="row">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="caption">{{ 'common.loading' | translate }}</span>
+      </div>
+    }
+    @case (null) {
+      <p class="empty-state">{{ 'labResults.empty' | translate }}</p>
+    }
+    @default {
+      <div class="eyebrow">{{ 'labResults.takenOn' | translate: { day: i18n.formatDayWithYear(labResult()!.takenOn) } }}</div>
+      <ul class="lab-list">
+        @for (row of rows(); track row.name) {
+          <li class="lab-row">
+            <div class="lab-row__text">
+              <span class="lab-row__name">{{ row.name }}</span>
+              @if (row.reference) {
+                <span class="lab-row__reference">
+                  {{ 'labResults.reference' | translate: { reference: row.reference } }}
+                  @if (row.isOutside) {
+                    · <span class="text-attention">{{ 'labResults.outsideReference' | translate }}</span>
+                  }
+                </span>
+              }
+            </div>
+            <span class="lab-row__value" [class.lab-row__value--outside]="row.isOutside">{{ row.value }} <span class="lab-row__unit">{{ row.unit }}</span></span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</main>

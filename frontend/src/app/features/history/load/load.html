@@ -1,0 +1,86 @@
+<main class="screen stack">
+  <header class="screen-header">
+    <h1 class="page-title">{{ 'history.title' | translate }}</h1>
+  </header>
+  <app-history-tabs />
+
+  @if (overview(); as current) {
+    <section class="metric-grid">
+      <div class="metric-tile">
+        <span class="metric-tile__label">{{ 'load.acute' | translate }}</span>
+        <span class="metric-tile__value tabular">{{ formatNumber(current.acute) }}</span>
+        <span class="metric-tile__meta">{{ 'load.perDay' | translate }}</span>
+      </div>
+      <div class="metric-tile">
+        <span class="metric-tile__label">{{ 'load.chronic' | translate }}</span>
+        <span class="metric-tile__value tabular">{{ formatNumber(current.chronic) }}</span>
+        <span class="metric-tile__meta">{{ 'load.perDay' | translate }}</span>
+      </div>
+      <div class="metric-tile">
+        <span class="metric-tile__label">{{ 'load.trendLabel' | translate }}</span>
+        <span class="metric-tile__value">{{ 'load.trend.' + (current.trend ?? 'steady') | translate }}</span>
+        <span class="metric-tile__meta">{{ 'load.trendHint' | translate }}</span>
+      </div>
+      <div class="metric-tile">
+        <span class="metric-tile__label">{{ 'load.who' | translate }}</span>
+        <span class="metric-tile__value tabular" [class.text-success]="whoMinutes().total >= whoMinutes().target">
+          {{ whoMinutes().total }} / {{ whoMinutes().target }}
+        </span>
+        <span class="metric-tile__meta">{{ 'load.whoHint' | translate }}</span>
+      </div>
+    </section>
+
+    <section class="card stack--tight">
+      <h2 class="section-title">{{ 'load.dailyTitle' | translate }}</h2>
+      @if (loadPoints().length > 0) {
+        <app-bar-chart
+          [points]="loadPoints()"
+          [label]="'load.dailyTitle' | translate"
+          [unit]="'metric.unit.training-load' | translate"
+          [yStep]="50"
+          [xMin]="xMin()"
+          [xMax]="xMax()"
+          [bucketWidth]="dayMs"
+          [formatX]="formatDay"
+          [formatValue]="formatLoad"
+        />
+      }
+      <p class="caption">{{ 'load.dailyHint' | translate: { maxHeartRate: current.maxHeartRate ?? '–' } }}</p>
+    </section>
+
+    <section class="card stack--tight">
+      <h2 class="section-title">{{ 'load.recoveryTitle' | translate }}</h2>
+      @if (recoveryPoints().length > 1) {
+        <app-line-chart
+          [points]="recoveryPoints()"
+          [band]="usualBand()"
+          [label]="'load.recoveryTitle' | translate"
+          [yStep]="1"
+          [xDomain]="xDomain()"
+          [formatX]="formatDay"
+          [formatValue]="formatRecovery"
+          [maxGap]="dayMs * 2"
+        />
+      }
+      <p class="caption">{{ 'load.recoveryHint' | translate }}</p>
+    </section>
+
+    <section class="card stack--tight">
+      <h2 class="section-title">{{ 'load.zonesTitle' | translate }}</h2>
+      <div class="zone-table">
+        @for (zone of zoneNumbers; track zone; let index = $index) {
+          <div class="zone-table__cell">
+            <span class="metric-tile__label">{{ 'load.zone.' + zone | translate }}</span>
+            <span class="body-text tabular">{{ 'history.day.minutes' | translate: { minutes: weekZoneMinutes()[index] } }}</span>
+          </div>
+        }
+      </div>
+      <p class="caption">{{ 'load.zonesHint' | translate }}</p>
+    </section>
+  } @else {
+    <div class="row">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="caption">{{ 'common.loading' | translate }}</span>
+    </div>
+  }
+</main>

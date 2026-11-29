@@ -1,0 +1,68 @@
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.status-tile {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  width: 100%;
+  height: 100%;
+  min-height: $space-3xl * 2 + $space-lg;
+  padding: $space-sm;
+  border: 1px solid var(--border);
+  border-radius: $radius-sm;
+  background: var(--surface);
+  box-shadow: $shadow-sm;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.status-tile__number {
+  font-size: $font-xs;
+  font-weight: $weight-semibold;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.status-tile__question {
+  flex: 1;
+  font-size: $font-sm;
+  font-weight: $weight-semibold;
+  line-height: 1.3;
+  color: var(--ink-muted);
+}
+
+.status-tile__answer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-2xs;
+}
+
+.status-tile__level {
+  font-family: var(--font-display);
+  font-size: $font-md;
+  font-weight: $weight-bold;
+  letter-spacing: -0.01em;
+  color: var(--ink-faint);
+
+  &::before {
+    content: '●';
+    margin-right: $space-2xs;
+    font-size: $font-sm;
+    vertical-align: middle;
+  }
+}
+
+.status-tile--good .status-tile__level { color: var(--success); }
+.status-tile--watch .status-tile__level { color: var(--accent); }
+.status-tile--attention .status-tile__level { color: var(--danger); }
+
+.status-tile__arrow {
+  font-size: $font-md;
+  color: var(--ink-muted);
+}

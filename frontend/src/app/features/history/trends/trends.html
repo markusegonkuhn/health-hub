@@ -1,0 +1,53 @@
+<main class="screen stack">
+  <header class="screen-header">
+    <h1 class="page-title">{{ 'history.title' | translate }}</h1>
+  </header>
+  <app-history-tabs />
+
+  <div class="chip-row">
+    @for (days of rangeOptions; track days) {
+      <button type="button" class="chip" [class.chip--selected]="rangeDays() === days" (click)="selectRange(days)">
+        {{ 'history.range.' + days | translate }}
+      </button>
+    }
+  </div>
+  <p class="caption">{{ 'history.bandHint' | translate }}</p>
+
+  @if (trends() === null) {
+    <div class="row">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="caption">{{ 'common.loading' | translate }}</span>
+    </div>
+  }
+
+  @for (card of cards(); track card.type) {
+    <section class="card stack--tight">
+      <div class="card-header">
+        <h2 class="section-title">{{ 'metric.name.' + card.type | translate }}</h2>
+        @if (card.latestLabel) {
+          <span class="caption tabular">
+            {{ card.latestLabel }} {{ 'metric.unit.' + card.type | translate }} · {{ formatShortDay(card.latestDay!) }}
+          </span>
+        }
+      </div>
+      @if (card.points.length > 1) {
+        <app-line-chart
+          [points]="card.points"
+          [band]="card.band"
+          [label]="'metric.name.' + card.type | translate"
+          [unit]="card.unitKey | translate"
+          [yStep]="card.yStep"
+          [formatX]="formatDay"
+          [formatValue]="card.formatValue"
+          [maxGap]="maxGap"
+        />
+      } @else {
+        <p class="caption">{{ 'metric.noData' | translate }}</p>
+      }
+    </section>
+  }
+
+  @if (cards().length > 0) {
+    <a class="btn-secondary btn-block link-plain" routerLink="/history/day">{{ 'history.openDay' | translate }}</a>
+  }
+</main>

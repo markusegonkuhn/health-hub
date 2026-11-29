@@ -1,0 +1,83 @@
+@use 'variables' as *;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: $font-base;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+  // Nothing here is wider than the screen; a sideways drag is always a
+  // mis-swipe, and on iOS it shifts the fixed tab bar with it.
+  overflow-x: hidden;
+}
+
+/**
+ * Installed, the app should behave like an app: no pinch zoom, no sideways
+ * pan. `pan-y` allows exactly one gesture — scrolling down the page.
+ *
+ * Deliberately limited to the installed app. In a browser tab, pinch zoom is
+ * an accessibility feature and stays available.
+ */
+html,
+body {
+  // One gesture only: scrolling down the page. This also rules out pinch zoom
+  // and the sideways drag that used to shift the fixed tab bar.
+  touch-action: pan-y;
+}
+
+html.is-standalone,
+html.is-standalone body {
+  overscroll-behavior: none;
+}
+
+// Set while a bottom sheet is open so the page behind it cannot scroll away.
+body.is-sheet-open {
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: $radius-xs;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

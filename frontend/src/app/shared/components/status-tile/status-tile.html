@@ -1,0 +1,8 @@
+<button type="button" class="status-tile" [class]="'status-tile--' + level()" (click)="opened.emit()">
+  <span class="status-tile__number">— {{ sectionNumber() }}</span>
+  <span class="status-tile__question">{{ questionKey() | translate }}</span>
+  <span class="status-tile__answer">
+    <span class="status-tile__level">{{ 'status.level.' + level() | translate }}</span>
+    <span class="status-tile__arrow" aria-hidden="true">→</span>
+  </span>
+</button>

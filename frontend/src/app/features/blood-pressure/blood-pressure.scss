@@ -1,0 +1,17 @@
+@use '../../../styles/variables' as *;
+
+$photo-preview-max-height: 240px;
+
+.photo-preview {
+  width: 100%;
+  max-height: $photo-preview-max-height;
+  object-fit: contain;
+  border-radius: $radius-sm;
+  background: var(--surface-sunken);
+}
+
+.value-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-xs;
+}

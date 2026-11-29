@@ -1,0 +1,23 @@
+@use '../../../styles/variables' as *;
+
+.live-card__headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  padding: $space-xs 0;
+}
+
+.live-card__hrv {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: $space-3xs;
+  text-align: right;
+}
+
+.cycle-test-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-xs;
+}

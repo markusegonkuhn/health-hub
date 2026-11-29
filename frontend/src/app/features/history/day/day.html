@@ -1,0 +1,139 @@
+<main class="screen stack">
+  <header class="screen-header">
+    <h1 class="page-title">{{ 'history.title' | translate }}</h1>
+  </header>
+  <app-history-tabs />
+
+  <div class="day-nav">
+    <button class="icon-button" type="button" [attr.aria-label]="'history.day.previous' | translate" (click)="showDay(-1)">‹</button>
+    <span class="section-title">{{ i18n.formatLongDay(selectedDay()) }}</span>
+    <button
+      class="icon-button"
+      type="button"
+      [attr.aria-label]="'history.day.next' | translate"
+      [disabled]="isToday()"
+      (click)="showDay(1)"
+    >
+      ›
+    </button>
+  </div>
+
+  @if (view(); as current) {
+    @if (metricTiles().length > 0) {
+      <section class="metric-grid">
+        @for (tile of metricTiles(); track tile.type) {
+          <div class="metric-tile">
+            <span class="metric-tile__label">{{ 'metric.name.' + tile.type | translate }}</span>
+            <span class="metric-tile__value tabular">
+              {{ tile.label }}
+              <span class="metric-value__unit">{{ 'metric.unit.' + tile.type | translate }}</span>
+            </span>
+          </div>
+        }
+      </section>
+    }
+
+    <section class="card stack--tight">
+      <h2 class="section-title">{{ 'history.day.heartRate' | translate }}</h2>
+      @if (heartRatePoints().length > 1) {
+        <app-line-chart
+          [points]="heartRatePoints()"
+          [band]="heartRateRange()"
+          [label]="'history.day.heartRate' | translate"
+          [unit]="'unit.bpm' | translate"
+          [yStep]="20"
+          [xDomain]="dayDomain()"
+          [formatX]="formatTime"
+          [maxGap]="heartRateMaxGap"
+        />
+        <p class="caption">{{ 'history.day.heartRateHint' | translate }}</p>
+      } @else {
+        <p class="caption">{{ 'metric.noData' | translate }}</p>
+      }
+    </section>
+
+    @if (current.sleep; as sleep) {
+      <section class="card stack--tight">
+        <div class="card-header">
+          <h2 class="section-title">{{ 'history.day.sleep' | translate }}</h2>
+          <span class="caption tabular">{{ i18n.formatTime(sleep.start) }} – {{ i18n.formatTime(sleep.end) }}</span>
+        </div>
+        <app-sleep-stages [stages]="sleep.stages" [start]="sleep.start" [end]="sleep.end" [label]="'history.day.sleep' | translate" />
+        <div class="stage-summary">
+          @for (stage of stageMinutes(); track stage.type) {
+            <div class="stage-summary__item">
+              <span class="metric-tile__label">{{ 'sleep.stage.' + stage.type | translate }}</span>
+              <span class="body-text tabular">{{ 'history.day.minutes' | translate: { minutes: stage.minutes } }}</span>
+            </div>
+          }
+        </div>
+      </section>
+
+      @if (oxygenPoints().length > 1) {
+        <section class="card stack--tight">
+          <h2 class="section-title">{{ 'history.day.oxygen' | translate }}</h2>
+          <app-line-chart
+            [points]="oxygenPoints()"
+            [label]="'history.day.oxygen' | translate"
+            [unit]="'unit.percent' | translate"
+            [yStep]="2"
+            [yMax]="100"
+            [xDomain]="nightDomain()"
+            [formatX]="formatTime"
+            [maxGap]="nightMaxGap"
+          />
+        </section>
+      }
+
+      @if (hrvPoints().length > 1) {
+        <section class="card stack--tight">
+          <h2 class="section-title">{{ 'history.day.hrv' | translate }}</h2>
+          <app-line-chart
+            [points]="hrvPoints()"
+            [label]="'history.day.hrv' | translate"
+            [unit]="'unit.ms' | translate"
+            [yStep]="20"
+            [xDomain]="nightDomain()"
+            [formatX]="formatTime"
+            [maxGap]="nightMaxGap"
+          />
+          <p class="caption">{{ 'history.day.hrvHint' | translate }}</p>
+        </section>
+      }
+    }
+
+    @if (stepPoints().length > 0) {
+      <section class="card stack--tight">
+        <h2 class="section-title">{{ 'history.day.steps' | translate }}</h2>
+        <app-bar-chart
+          [points]="stepPoints()"
+          [label]="'history.day.steps' | translate"
+          [unit]="'metric.name.steps' | translate"
+          [yStep]="500"
+          [xMin]="dayDomain().min"
+          [xMax]="dayDomain().max"
+          [bucketWidth]="hourMs"
+          [formatX]="formatTime"
+          [formatValue]="formatSteps"
+        />
+      </section>
+    }
+
+    @if (current.workouts.length > 0) {
+      <section class="card card--flush">
+        <h2 class="section-title list-heading">{{ 'history.tab.workouts' | translate }}</h2>
+        @for (workout of current.workouts; track workout.id) {
+          <a class="list-row link-plain" [routerLink]="['/history/workouts', workout.id]">
+            <app-workout-row [workout]="workout" />
+          </a>
+        }
+      </section>
+    }
+    <app-day-tags [day]="selectedDay()" headingKey="dayTags.dayTitle" />
+  } @else {
+    <div class="row">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="caption">{{ 'common.loading' | translate }}</span>
+    </div>
+  }
+</main>

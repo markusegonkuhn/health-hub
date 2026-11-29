@@ -1,0 +1,44 @@
+@use '../../../../styles/variables' as *;
+
+$night-marker-height: 20px;
+
+.night-check__rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.night-check__row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: baseline;
+  column-gap: $space-sm;
+  padding: $space-2xs 0;
+  border-top: 1px solid var(--border);
+}
+
+.night-check__history {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: $space-3xs;
+}
+
+.night-check__night {
+  height: $night-marker-height;
+  border-radius: $radius-xs;
+  background: var(--success-soft);
+}
+
+.night-check__night--attention {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+}
+
+.night-check__night--warning {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+}
+
+.night-check__label {
+  display: flex;
+  flex-direction: column;
+}

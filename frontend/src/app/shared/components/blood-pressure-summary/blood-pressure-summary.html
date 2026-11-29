@@ -1,0 +1,42 @@
+<section class="card stack">
+  <div class="card-header">
+    <h2 class="section-title">{{ 'bloodPressure.summaryTitle' | translate }}</h2>
+    @if (average(); as currentAverage) {
+      <span class="status-badge" [class.status-badge--attention]="currentAverage.isElevated" [class.status-badge--ok]="!currentAverage.isElevated">
+        {{ (currentAverage.isElevated ? 'bloodPressure.elevated' : 'bloodPressure.normal') | translate }}
+      </span>
+    }
+  </div>
+
+  @if (average(); as currentAverage) {
+    <div class="metric-value">
+      <span class="metric-value__number">{{ currentAverage.systolic }}/{{ currentAverage.diastolic }}</span>
+      <span class="metric-value__unit">{{ 'unit.mmHg' | translate }}</span>
+    </div>
+    <p class="caption">
+      {{ 'bloodPressure.averageBasis' | translate: { readings: currentAverage.readingCount, days: currentAverage.dayCount } }}
+      @if (currentAverage.excludedDay) {
+        {{ 'bloodPressure.firstDayExcluded' | translate }}
+      }
+      @if (currentAverage.skippedCount > 0) {
+        {{ 'bloodPressure.skippedReadings' | translate: { count: currentAverage.skippedCount } }}
+      }
+    </p>
+    @if (currentAverage.isElevated) {
+      <p class="notice notice--danger">{{ 'bloodPressure.elevatedHint' | translate }}</p>
+    }
+  } @else {
+    <p class="caption">{{ 'bloodPressure.noReadingsYet' | translate }}</p>
+  }
+
+  <p class="caption">{{ 'bloodPressure.protocolDay' | translate: { days: summary().measuringDays } }}</p>
+
+  <div class="slot-progress">
+    <span class="status-badge" [class.status-badge--ok]="morningDone()" [class.status-badge--pending]="!morningDone()">
+      {{ 'bloodPressure.slotProgress.morning' | translate: { done: summary().todaySlots.morning, total: readingsPerSlot } }}
+    </span>
+    <span class="status-badge" [class.status-badge--ok]="eveningDone()" [class.status-badge--pending]="!eveningDone()">
+      {{ 'bloodPressure.slotProgress.evening' | translate: { done: summary().todaySlots.evening, total: readingsPerSlot } }}
+    </span>
+  </div>
+</section>
