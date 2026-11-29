@@ -22,9 +22,9 @@ range, not against population scores.
 > **Not a medical device.** Health Hub is for self-observation. It does not diagnose anything.
 > If something looks unusual, talk to a doctor.
 
-**Don't want to host it?** A hosted instance at
-[health.markus-egon-kuhn.de](https://health.markus-egon-kuhn.de) will open for a small group
-soon. You can request an invitation on its start page as soon as invitations are open.
+**Don't want to host it?** There is a hosted instance at
+[health.markus-egon-kuhn.de](https://health.markus-egon-kuhn.de), open to a small group by
+invitation. Request one on its start page.
 
 The user interface is available in **English** and **German**. It follows the browser language
 (English for anything other than German) and can be switched under *Connections*.
