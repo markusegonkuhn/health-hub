@@ -19,6 +19,15 @@ Each question is answered with one sentence and a traffic light; the details sho
 the thresholds and where they come from. Everything is measured against your personal normal
 range, not against population scores.
 
+<p>
+  <img src="docs/screenshots/01-today.png" width="200" alt="Today: four answers with a traffic light each">
+  <img src="docs/screenshots/02-answer-details.png" width="200" alt="Details of one answer: values, limits and sources">
+  <img src="docs/screenshots/04-trends.png" width="200" alt="Trends against your own normal range">
+  <img src="docs/screenshots/05-h10-session.png" width="200" alt="Polar H10 recording: beat-to-beat intervals and Poincaré plot">
+</p>
+
+<sub>Screenshots with invented demo data (`npm run seed:demo`, see below).</sub>
+
 > **Not a medical device.** Health Hub is for self-observation. It does not diagnose anything.
 > If something looks unusual, talk to a doctor.
 
@@ -70,6 +79,15 @@ cp server/.env.example server/.env   # set JWT_SECRET (openssl rand -hex 48), OW
 npm start                            # PWA on :4200, API on :4330 (proxied under /api)
 npm test                             # backend unit tests
 ```
+
+To look around without devices, fill a separate demo database with ~200 days of invented data
+and point `MONGO_URI` at it (the script refuses any database whose name lacks `demo`):
+
+```bash
+cd server && MONGO_URI=mongodb://127.0.0.1:27017/healthhub_demo npm run seed:demo
+```
+
+Then sign in with `demo@example.com` and the password the script prints (`DEMO_PASSWORD` to change it).
 
 The server refuses to start without a random `JWT_SECRET` of at least 32 characters.
 The owner account is created on first start from `OWNER_EMAIL` / `OWNER_PASSWORD`. The year of

@@ -8,7 +8,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "dev": "nodemon",
-    "test": "node --test -r ts-node/register \"src/**/*.spec.ts\""
+    "test": "node --test -r ts-node/register \"src/**/*.spec.ts\"",
+    "seed:demo": "ts-node src/scripts/seed-demo.ts"
   },
   "license": "MIT",
   "dependencies": {
