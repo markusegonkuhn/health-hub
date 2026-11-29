@@ -9,6 +9,7 @@ import {
 } from '../../models/blood-pressure-reading.model';
 import { AppError } from '../../utilities/app-error';
 import { addDays, hourInTimezone, toCalendarDay, todayCalendarDay } from '../../utilities/calendar-date';
+import { deleteDisplayPhoto, PHOTO_FILE_PATTERN } from './display-photo.store';
 
 /** ESH threshold for the home measurement average (concept §5.1). */
 export const HOME_BP_ELEVATED_SYSTOLIC = 135;
@@ -25,7 +26,7 @@ export const readingInputSchema = z.object({
     diastolic: z.number().int().min(30).max(160),
     pulse: z.number().int().min(30).max(220).optional(),
     arm: z.enum(ARMS).optional(),
-    photoFile: z.string().max(64).optional(),
+    photoFile: z.string().regex(PHOTO_FILE_PATTERN).optional(),
     recognizedValues: z
         .object({
             systolic: z.number().int().nullable(),
@@ -102,9 +103,12 @@ export const deleteReading = async (userId: string, readingId: string): Promise<
     if (!Types.ObjectId.isValid(readingId)) {
         throw new AppError('bloodPressure.readingNotFound', 404);
     }
-    const result = await BloodPressureReading.deleteOne({ _id: readingId, userId });
-    if (result.deletedCount === 0) {
+    const deleted = await BloodPressureReading.findOneAndDelete({ _id: readingId, userId });
+    if (!deleted) {
         throw new AppError('bloodPressure.readingNotFound', 404);
+    }
+    if (deleted.photoFile) {
+        await deleteDisplayPhoto(deleted.photoFile);
     }
 };
 

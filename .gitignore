@@ -14,3 +14,4 @@ server/data/
 
 # Server address for deploy-remote.sh
 deploy.env
+

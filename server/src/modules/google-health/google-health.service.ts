@@ -8,6 +8,7 @@ import { addDays, todayCalendarDay } from '../../utilities/calendar-date';
 import { logger } from '../../utilities/logger';
 import { syncArchive } from './archive/raw-archive.service';
 import { deriveDailyMetrics } from './daily-metrics.service';
+import { JWT_ALGORITHM } from '../auth/auth.middleware';
 import {
     buildAuthorizationUrl,
     exchangeAuthorizationCode,
@@ -104,7 +105,7 @@ export const createConnectUrl = (userId: string): string => {
 /** The callback is a plain browser redirect; the signed state proves who started it. */
 const readUserIdFromState = (state: string): string => {
     try {
-        const decoded = jwt.verify(state, appConfig.jwtSecret) as { sub?: string; purpose?: string };
+        const decoded = jwt.verify(state, appConfig.jwtSecret, { algorithms: [JWT_ALGORITHM] }) as { sub?: string; purpose?: string };
         if (decoded.purpose !== OAUTH_STATE_PURPOSE || !decoded.sub) {
             throw new Error('Wrong state purpose');
         }

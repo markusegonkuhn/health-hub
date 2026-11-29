@@ -1,5 +1,5 @@
 /** Every visible text of the PWA. Templates only ever reference these keys. */
-export const translationsDe: Record<string, string> = {
+export const translationsDe = {
   'app.name': 'Health Hub',
   'app.documentTitle': 'Health Hub',
 
@@ -357,6 +357,9 @@ export const translationsDe: Record<string, string> = {
   'connections.bloodPressure.title': 'Beurer-Blutdruckmessgerät',
   'connections.bloodPressure.description': 'Per Foto vom Display oder von Hand, unter „Blutdruck“.',
   'connections.logout': 'Abmelden',
+  'connections.language.title': 'Sprache',
+  'connections.language.de': 'Deutsch',
+  'connections.language.en': 'English',
 
   'auth.invalidCredentials': 'E-Mail oder Passwort stimmt nicht.',
   'auth.emailAndPasswordRequired': 'Bitte E-Mail und Passwort eingeben.',
@@ -605,4 +608,7 @@ export const translationsDe: Record<string, string> = {
   'heartRate.cycleTest.problem.heartRateTooLow': 'Kein Ergebnis: Puls unter 125, die Last war zu leicht. Nächstes Mal 25 Watt mehr.',
   'heartRate.cycleTest.problem.heartRateTooHigh': 'Kein Ergebnis: Puls über 170, die Last war zu hoch. Nächstes Mal 25 Watt weniger.',
   'polarSession.cycleTestMissingWorkload': 'Für den Fahrradtest fehlen Watt und Gewicht.',
-};
+} satisfies Record<string, string>;
+
+/** Every catalogue must define exactly the German keys. */
+export type TranslationCatalogue = Record<keyof typeof translationsDe, string>;

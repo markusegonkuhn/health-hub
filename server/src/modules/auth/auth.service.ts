@@ -5,10 +5,13 @@ import { appConfig } from '../../config/app.config';
 import { User, UserDocument } from '../../models/user.model';
 import { AppError } from '../../utilities/app-error';
 import { logger } from '../../utilities/logger';
+import { JWT_ALGORITHM } from './auth.middleware';
 
 const BCRYPT_ROUNDS = 12;
 const MIN_PASSWORD_LENGTH = 10;
 const UNUSABLE_PASSWORD_BYTES = 48;
+/** Compared against for unknown emails, so a miss takes as long as a wrong password. */
+const TIMING_EQUALISER_HASH = bcrypt.hashSync(randomBytes(UNUSABLE_PASSWORD_BYTES).toString('hex'), BCRYPT_ROUNDS);
 
 export interface AuthenticatedUserPayload {
     id: string;
@@ -27,16 +30,23 @@ export const toAuthenticatedUserPayload = (user: UserDocument): AuthenticatedUse
 
 export const issueToken = (user: UserDocument): string =>
     jwt.sign({ sub: String(user._id) }, appConfig.jwtSecret, {
+        algorithm: JWT_ALGORITHM,
         expiresIn: appConfig.jwtExpiresIn as SignOptions['expiresIn']
     });
 
 export const loginUser = async (email: string, password: string): Promise<AuthResult> => {
     const user = await User.findOne({ email: email.trim().toLowerCase() });
-    const isValid = user ? await bcrypt.compare(password, user.passwordHash) : false;
+    const isValid = await bcrypt.compare(password, user?.passwordHash ?? TIMING_EQUALISER_HASH);
     if (!user || !isValid) {
         throw new AppError('auth.invalidCredentials', 401);
     }
     return { token: issueToken(user), user: toAuthenticatedUserPayload(user) };
+};
+
+/** Signing out ends every session of the user, not only the one on this device. */
+export const revokeAllSessions = async (user: UserDocument): Promise<void> => {
+    user.tokensValidFrom = new Date();
+    await user.save();
 };
 
 /**

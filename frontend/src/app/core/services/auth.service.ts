@@ -52,7 +52,18 @@ export class AuthService {
     }
   }
 
-  logout(): void {
+  /** Ends the session on every device; the local sign-out happens even if the server is unreachable. */
+  async logout(): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post<void>('/api/auth/logout', {}));
+    } catch {
+      // Offline or already expired: nothing left to revoke from here.
+    }
+    this.endLocalSession();
+  }
+
+  /** For an already rejected token (401): forget it here without asking the server again. */
+  endLocalSession(): void {
     this.clearSession();
     void this.router.navigate(['/login']);
   }

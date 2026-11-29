@@ -4,7 +4,7 @@ import { AppError } from '../../utilities/app-error';
 import { logger } from '../../utilities/logger';
 import { sendError, sendErrorKey } from '../../utilities/send-error';
 import { AuthenticatedRequest } from './auth.middleware';
-import { loginUser, toAuthenticatedUserPayload } from './auth.service';
+import { loginUser, revokeAllSessions, toAuthenticatedUserPayload } from './auth.service';
 import { completeGoogleSignIn, createGoogleSignInUrl } from './google-sign-in.service';
 
 const LOGIN_PAGE = '/login';
@@ -24,6 +24,15 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 
 export const getCurrentUser = (req: AuthenticatedRequest, res: Response): void => {
     res.json({ user: toAuthenticatedUserPayload(req.currentUser!) });
+};
+
+export const logout = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    try {
+        await revokeAllSessions(req.currentUser!);
+        res.status(204).end();
+    } catch (error) {
+        sendError(res, error, 'Logout failed');
+    }
 };
 
 /** A plain link target: the browser goes straight on to Google. */

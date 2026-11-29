@@ -4,7 +4,7 @@
   "display": "standalone",
   "scope": "/",
   "start_url": "/today",
-  "lang": "de",
+  "lang": "en",
   "orientation": "portrait",
   "background_color": "#fafaf7",
   "theme_color": "#fafaf7",

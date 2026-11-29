@@ -6,6 +6,22 @@ import { dailyLoadFromMinutes, observedMaxHeartRate } from '../../utilities/trai
 import { readArchivedPoints } from './archive/raw-archive.service';
 import { DAILY_METRIC_DEFINITIONS, DailyMetricDefinition } from './daily-metrics.definitions';
 
+const MAX_SHAPE_DEPTH = 3;
+
+/** Key structure of a provider object with every value replaced by its type, safe to log. */
+const describeShape = (value: unknown, depth = 0): unknown => {
+    if (Array.isArray(value)) {
+        return depth < MAX_SHAPE_DEPTH && value.length > 0 ? [describeShape(value[0], depth + 1)] : 'array';
+    }
+    if (value && typeof value === 'object') {
+        if (depth >= MAX_SHAPE_DEPTH) {
+            return 'object';
+        }
+        return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, describeShape(entry, depth + 1)]));
+    }
+    return typeof value;
+};
+
 /** Several sleep sessions (naps) can end on the same day; their minutes add up. */
 const ADDITIVE_SAMPLE_TYPES = new Set(['sleep-duration']);
 
@@ -20,8 +36,8 @@ const deriveMetric = async (userId: string, definition: DailyMetricDefinition, f
         if (values.length === 0) {
             // "NaN" is Fitbit's way of saying "not computed yet" (e.g. no temperature baseline in the first weeks).
             if (points.length > 0 && !JSON.stringify(points[0]).includes('"NaN"')) {
-                // The provider's shape changed; keep one example to adapt the extractor.
-                logger.warn(`Unrecognised ${definition.archiveSource} point`, JSON.stringify(points[0]).slice(0, 800));
+                // The provider's shape changed; log the field names only, never the values.
+                logger.warn(`Unrecognised ${definition.archiveSource} point`, describeShape(points[0]));
             }
             continue;
         }

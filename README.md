@@ -21,8 +21,16 @@ range, not against population scores.
 > **Not a medical device.** Health Hub is for self-observation. It does not diagnose anything.
 > If something looks unusual, talk to a doctor.
 
-The user interface is **German** (all strings live in one i18n file, see below). Code, API and
-comments are in English.
+The user interface is available in **English** and **German**. It follows the browser language
+(English for anything other than German) and can be switched under *Connections*.
+
+## Why I built this
+
+Whoop is honestly way too expensive for what I wanted. And Google Health Premium is too, at least for information I don't really need, like a readiness score every morning. I already had a Fitbit Air, a Polar H10 and a blood pressure monitor at home. So the data was there anyway.
+
+What I was missing were clear guidelines on a big level. Is my heart doing fine, how fit am I, is something off right now, and where am I heading over the next months? Four questions, answered with what the studies actually back up. Always compared with my own normal range.
+
+So we built it for me first. Since it might help others with the same devices, it's open source now. If you use it or want to add a device, just open an issue or a pull request. Happy about that.
 
 ## Data sources
 
@@ -53,11 +61,12 @@ Requirements: Node.js ≥ 22.22, MongoDB, Chrome for the H10 features.
 
 ```bash
 npm install && npm run install:all
-cp server/.env.example server/.env   # set at least JWT_SECRET, OWNER_EMAIL, OWNER_PASSWORD
+cp server/.env.example server/.env   # set JWT_SECRET (openssl rand -hex 48), OWNER_EMAIL, OWNER_PASSWORD
 npm start                            # PWA on :4200, API on :4330 (proxied under /api)
 npm test                             # backend unit tests
 ```
 
+The server refuses to start without a random `JWT_SECRET` of at least 32 characters.
 The owner account is created on first start from `OWNER_EMAIL` / `OWNER_PASSWORD`.
 Set `OWNER_BIRTH_YEAR` to enable the age-based fitness thresholds. All settings are documented
 in [server/.env.example](server/.env.example).
@@ -72,7 +81,7 @@ You need your own Google Cloud project:
 3. Create an OAuth client of type *Web application* with the redirect URI
    `<APP_URL>/api/google-health/callback` (locally `http://localhost:4200/api/google-health/callback`).
 4. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` into `server/.env`.
-5. Sign in to the Google Health app once, then connect under *Verbindungen* in the PWA.
+5. Sign in to the Google Health app once, then connect under *Connections* in the PWA.
 
 In testing mode Google expires the refresh token after 7 days; the PWA then asks you to
 reconnect. Raw API responses are archived per source and day, so metrics can be recomputed later.
@@ -109,13 +118,31 @@ All endpoints except login live behind the JWT and are filtered by user.
 
 ## Translations
 
-Every user-facing string is in `frontend/src/app/core/i18n/translations.de.ts`; the backend only
-returns `{ errorKey }`. Adding a language means adding one file with the same keys.
+Every user-facing string lives in `frontend/src/app/core/i18n/translations.<lang>.ts`; the backend
+only returns `{ errorKey }`. The German catalogue defines the keys and the compiler checks that
+every other catalogue has exactly the same ones. Adding a language means adding one file and
+registering it in `i18n.service.ts` and `language.helper.ts`.
+
+## Security
+
+- Single owner account, no registration. Passwords are hashed with bcrypt, login is rate limited.
+- Sessions are HS256 JWTs (`JWT_EXPIRES_IN`, default 30 days). *Sign out* ends the sessions on
+  every device.
+- The API binds to `127.0.0.1` by default and expects a reverse proxy in front (`TRUST_PROXY=1`).
+  Only set `HOST=0.0.0.0` if nothing else is in front, and then `TRUST_PROXY=0`.
+- Helmet with a strict Content Security Policy, CORS allowlist, request size limits.
+- Uploaded photos are checked by their bytes, stored under generated names, deleted together with
+  their reading, and removed after a day if no reading was saved for them.
+- The Google refresh token is stored unencrypted in MongoDB, so keep the database local and
+  not reachable from outside.
+
+Found a security issue? Please open a private security advisory on GitHub instead of a public issue.
 
 ## Privacy
 
 Health data is special-category data under GDPR (Art. 9). The PWA makes no third-party requests,
-has no analytics and ships its fonts itself. Measurements are never logged. The only external
+has no analytics and ships its fonts itself. Measurements are never logged; unknown provider
+responses are logged as field names only. The only external
 services are the Google Health API and, if enabled, the Claude API for photo recognition.
 Blood pressure photos are stored in `server/data/` (gitignored).
 

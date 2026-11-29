@@ -1,6 +1,10 @@
 import path from 'path';
 
 const DEFAULT_PORT = 4330;
+/** Behind a reverse proxy on the same machine; set HOST=0.0.0.0 only without one. */
+const DEFAULT_HOST = '127.0.0.1';
+/** Number of proxies in front of the server whose X-Forwarded-For may be trusted. */
+const DEFAULT_TRUSTED_PROXIES = 1;
 
 const readList = (value: string | undefined, fallback: string): string[] =>
     (value || fallback)
@@ -12,9 +16,12 @@ const appUrl = (process.env.APP_URL || 'http://localhost:4200').replace(/\/$/, '
 
 export const appConfig = {
     port: Number(process.env.PORT) || DEFAULT_PORT,
+    host: process.env.HOST || DEFAULT_HOST,
+    trustedProxies: process.env.TRUST_PROXY === undefined ? DEFAULT_TRUSTED_PROXIES : Number(process.env.TRUST_PROXY),
     mongoUri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/healthhub',
-    jwtSecret: process.env.JWT_SECRET || 'change-me-in-production',
-    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '180d',
+    /** No fallback: the server refuses to start without one (config-check.ts). */
+    jwtSecret: process.env.JWT_SECRET || '',
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30d',
     corsOrigins: readList(process.env.CORS_ORIGINS, 'http://localhost:4200'),
     /** Public origin of the PWA; OAuth callbacks land there and redirect back into it. */
     appUrl,

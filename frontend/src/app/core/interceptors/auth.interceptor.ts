@@ -14,7 +14,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   return next(authorizedRequest).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === UNAUTHORIZED_STATUS && !request.url.startsWith(SESSION_ENDPOINT_PREFIX)) {
-        authService.logout();
+        authService.endLocalSession();
       }
       return throwError(() => error);
     }),

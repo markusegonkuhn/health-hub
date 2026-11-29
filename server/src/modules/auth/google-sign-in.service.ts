@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { appConfig, isGoogleHealthConfigured } from '../../config/app.config';
 import { AppError } from '../../utilities/app-error';
 import { AuthResult, findOwnerByEmail, issueToken, toAuthenticatedUserPayload } from './auth.service';
+import { JWT_ALGORITHM } from './auth.middleware';
 
 /** Sign-in needs nothing but the verified address; health data is a separate consent. */
 const SIGN_IN_SCOPES = ['openid', 'email'];
@@ -26,7 +27,7 @@ export const createGoogleSignInUrl = (): string => {
 
 const assertValidState = (state: string): void => {
     try {
-        const decoded = jwt.verify(state, appConfig.jwtSecret) as { purpose?: string };
+        const decoded = jwt.verify(state, appConfig.jwtSecret, { algorithms: [JWT_ALGORITHM] }) as { purpose?: string };
         if (decoded.purpose !== STATE_PURPOSE) {
             throw new Error('Wrong state purpose');
         }

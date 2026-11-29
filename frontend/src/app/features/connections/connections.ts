@@ -1,5 +1,6 @@
 import { Component, computed, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { SUPPORTED_LANGUAGES } from '../../core/i18n/language.helper';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { GoogleHealthStatus } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
@@ -22,6 +23,7 @@ export class Connections implements OnInit {
   private readonly authService = inject(AuthService);
   protected readonly i18n = inject(I18nService);
   protected readonly monitor = inject(HeartRateMonitorService);
+  protected readonly languages = SUPPORTED_LANGUAGES;
 
   /** Bound from the query string by the router. */
   readonly google = input<string>();
@@ -79,7 +81,7 @@ export class Connections implements OnInit {
   }
 
   protected logout(): void {
-    this.authService.logout();
+    void this.authService.logout();
   }
 
   protected formatCount(value: number): string {

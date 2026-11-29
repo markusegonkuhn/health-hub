@@ -12,7 +12,7 @@ import {
     readingPatchSchema,
     setFollowsProtocol
 } from './blood-pressure.service';
-import { isSupportedImageType, resolveDisplayPhotoPath, storeDisplayPhoto } from './display-photo.store';
+import { detectImageType, resolveDisplayPhotoPath, storeDisplayPhoto } from './display-photo.store';
 import { recognizeDisplayValues } from './display-recognition.service';
 
 const optionalDay = (value: unknown): string | undefined =>
@@ -78,14 +78,15 @@ export const updateBloodPressureReading = async (req: AuthenticatedRequest, res:
 /** Stores the photo first, so it is kept even when the recognition fails. */
 export const recognizeBloodPressurePhoto = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     const photo = req.file;
-    if (!photo || !isSupportedImageType(photo.mimetype)) {
+    const mediaType = photo ? detectImageType(photo.buffer) : null;
+    if (!photo || !mediaType) {
         sendErrorKey(res, 400, 'bloodPressure.photoMissing');
         return;
     }
     try {
-        const photoFile = await storeDisplayPhoto(photo.buffer, photo.mimetype);
+        const photoFile = await storeDisplayPhoto(photo.buffer, mediaType);
         try {
-            const recognizedValues = await recognizeDisplayValues(photo.buffer, photo.mimetype);
+            const recognizedValues = await recognizeDisplayValues(photo.buffer, mediaType);
             res.json({ photoFile, recognizedValues });
         } catch (error) {
             if (!(error instanceof AppError)) {

@@ -98,5 +98,16 @@
     <p class="caption">{{ 'connections.bloodPressure.description' | translate }}</p>
   </section>
 
+  <section class="card stack">
+    <h2 class="section-title">{{ 'connections.language.title' | translate }}</h2>
+    <div class="chip-row">
+      @for (language of languages; track language) {
+        <button type="button" class="chip" [class.chip--selected]="i18n.language() === language" (click)="i18n.setLanguage(language)">
+          {{ 'connections.language.' + language | translate }}
+        </button>
+      }
+    </div>
+  </section>
+
   <button class="btn-ghost" type="button" (click)="logout()">{{ 'connections.logout' | translate }}</button>
 </main>

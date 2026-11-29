@@ -28,7 +28,7 @@ const ONE_YEAR_IN_SECONDS = 31536000;
 export const setupApp = (): Express => {
     const app = express();
 
-    app.set('trust proxy', 1);
+    app.set('trust proxy', appConfig.trustedProxies);
     app.use(
         helmet({
             contentSecurityPolicy: {
@@ -102,8 +102,13 @@ export const setupApp = (): Express => {
         res.sendFile(path.join(FRONTEND_DIST_PATH, 'index.html'));
     });
 
-    app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
-        logger.error('Unhandled error', error);
+    app.use((error: Error & { type?: string; status?: number }, req: Request, res: Response, _next: NextFunction) => {
+        // Body-parser errors carry the raw request body: answer without logging it.
+        if (error.type === 'entity.parse.failed' || error.type === 'entity.too.large') {
+            res.status(error.status ?? 400).json({ errorKey: 'error.unexpected' });
+            return;
+        }
+        logger.error(`Unhandled error on ${req.method} ${req.path}`, error.stack ?? error.message);
         res.status(500).json({ errorKey: 'error.unexpected' });
     });
 
