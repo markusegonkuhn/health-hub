@@ -5,6 +5,7 @@ import { BloodPressureReading } from '../../models/blood-pressure-reading.model'
 import { DayNote } from '../../models/day-note.model';
 import { GoogleConnection } from '../../models/google-connection.model';
 import { HealthSample } from '../../models/health-sample.model';
+import { Invitation } from '../../models/invitation.model';
 import { LabResult } from '../../models/lab-result.model';
 import { PolarSession } from '../../models/polar-session.model';
 import { RawDayBucket } from '../../models/raw-day-bucket.model';
@@ -125,7 +126,8 @@ export const writeAccountExport = async (user: UserDocument, write: (chunk: stri
 
 /**
  * Erases the member and all their data (GDPR Art. 17): photos, every per-user
- * collection, the Google connection (revoked at Google), then the account.
+ * collection, the Google connection (revoked at Google), the invitation that
+ * still names the address, then the account.
  * The admin cannot delete themselves here: the instance would lose its owner.
  */
 export const deleteAccount = async (user: UserDocument): Promise<void> => {
@@ -141,6 +143,7 @@ export const deleteAccount = async (user: UserDocument): Promise<void> => {
     for (const dataModel of Object.values(USER_DATA_MODELS)) {
         await dataModel.deleteMany({ userId });
     }
+    await Invitation.deleteMany({ email: user.email });
     await user.deleteOne();
     logger.info('Member account deleted');
 };
