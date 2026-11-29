@@ -2,6 +2,40 @@
   <h2 class="section-title">{{ 'invitations.title' | translate }}</h2>
   <p class="caption">{{ 'invitations.hint' | translate }}</p>
 
+  @if (notifyMailLink(); as mail) {
+    <div class="form-success stack--tight">
+      <span>{{ 'invitations.invited' | translate: { email: mail.email } }}</span>
+      <a class="btn-link" [href]="mail.href">{{ 'invitations.writeMail' | translate }}</a>
+    </div>
+  }
+
+  @if (accessRequests().length > 0) {
+    <div class="stack--tight">
+      <h3 class="field__label">{{ 'accessRequests.title' | translate: { count: accessRequests().length } }}</h3>
+      <div class="card--flush">
+        @for (request of accessRequests(); track request.id) {
+          <div class="list-row">
+            <div class="list-row__label">
+              <span class="body-text">{{ request.email }}</span>
+              @if (request.message) {
+                <span class="caption">{{ request.message }}</span>
+              }
+              <span class="caption">{{ i18n.formatDayWithYear(request.createdAt.slice(0, 10)) }}</span>
+            </div>
+            <div class="stack--tight">
+              <button class="btn-secondary" type="button" [disabled]="isBusy()" (click)="inviteRequest(request)">
+                {{ 'invitations.invite' | translate }}
+              </button>
+              <button class="btn-link" type="button" [disabled]="isBusy()" (click)="declineRequest(request)">
+                {{ 'accessRequests.decline' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
   <form class="stack--tight" (ngSubmit)="invite()">
     <label class="field">
       <span class="field__label">{{ 'invitations.email' | translate }}</span>

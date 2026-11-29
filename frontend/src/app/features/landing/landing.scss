@@ -1,0 +1,22 @@
+@use '../../../styles/variables' as *;
+
+.landing-questions {
+  display: flex;
+  flex-direction: column;
+  row-gap: $space-sm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-questions__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: $space-sm;
+  align-items: baseline;
+}
+
+.landing-questions__number {
+  color: var(--accent);
+  font-size: $font-sm;
+}

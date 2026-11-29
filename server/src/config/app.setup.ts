@@ -18,6 +18,7 @@ import { labResultsRouter } from '../modules/lab-results/lab-results.router';
 import { loadRouter } from '../modules/load/load.router';
 import { accountRouter } from '../modules/account/account.router';
 import { invitationsRouter } from '../modules/invitations/invitations.router';
+import { accessRequestsRouter } from '../modules/access-requests/access-requests.router';
 
 const JSON_BODY_LIMIT = '200kb';
 const API_WINDOW_MS = 15 * 60 * 1000;
@@ -75,6 +76,7 @@ export const setupApp = (): Express => {
     app.use('/api/auth', authRouter);
     app.use('/api/account', accountRouter);
     app.use('/api/invitations', invitationsRouter);
+    app.use('/api/access-requests', accessRequestsRouter);
     app.use('/api/blood-pressure', bloodPressureRouter);
     app.use('/api/google-health', googleHealthRouter);
     app.use('/api/metrics', metricsRouter);

@@ -1,0 +1,78 @@
+<main class="screen stack--loose">
+  <header class="stack--tight">
+    <div class="eyebrow">{{ 'landing.eyebrow' | translate }}</div>
+    <h1 class="headline">
+      {{ 'today.headline.line1' | translate }}<br />
+      {{ 'today.headline.line2' | translate }}
+      <span class="headline__accent">{{ 'today.headline.accent' | translate }}</span>?
+    </h1>
+    <p class="lead">{{ 'landing.lead' | translate }}</p>
+  </header>
+
+  <section class="card stack">
+    <h2 class="section-title">{{ 'landing.questionsTitle' | translate }}</h2>
+    <ol class="landing-questions">
+      @for (question of questions; track question; let index = $index) {
+        <li class="landing-questions__item">
+          <span class="landing-questions__number tabular">{{ 'status.sectionNumber' | translate: { number: '0' + (index + 1) } }}</span>
+          <span class="body-text">{{ 'status.question.' + question | translate }}</span>
+        </li>
+      }
+    </ol>
+    <p class="caption">{{ 'landing.questionsHint' | translate }}</p>
+  </section>
+
+  <section class="card stack--tight">
+    <h2 class="section-title">{{ 'landing.devicesTitle' | translate }}</h2>
+    <p class="body-text">{{ 'landing.devices' | translate }}</p>
+  </section>
+
+  @if (instance(); as info) {
+    <section class="card stack" id="request">
+      <h2 class="section-title">{{ 'landing.hosted.title' | translate }}</h2>
+      @if (info.acceptsAccessRequests) {
+        @if (isReceived()) {
+          <p class="form-success">{{ 'landing.hosted.received' | translate }}</p>
+        } @else {
+          <p class="body-text">{{ 'landing.hosted.text' | translate }}</p>
+          <form class="stack--tight" (ngSubmit)="requestAccess()">
+            <label class="field">
+              <span class="field__label">{{ 'landing.hosted.email' | translate }}</span>
+              <input class="input" type="email" name="email" autocomplete="email" required [(ngModel)]="email" />
+            </label>
+            <label class="field">
+              <span class="field__label">{{ 'landing.hosted.message' | translate }}</span>
+              <textarea class="input input--textarea" name="message" maxlength="500" [(ngModel)]="message"></textarea>
+            </label>
+            <label class="visually-hidden" aria-hidden="true">
+              Website
+              <input type="text" name="website" tabindex="-1" autocomplete="off" [(ngModel)]="website" />
+            </label>
+            <p class="caption">{{ 'landing.hosted.privacy' | translate }}</p>
+            @if (errorMessage(); as text) {
+              <p class="form-error" role="alert">{{ text }}</p>
+            }
+            <button class="btn-primary btn-block" type="submit" [disabled]="isSubmitting() || !email">
+              {{ 'landing.hosted.submit' | translate }}
+            </button>
+          </form>
+        }
+        <a class="btn-link" routerLink="/login">{{ 'landing.hosted.signIn' | translate }}</a>
+      } @else {
+        <p class="body-text">{{ 'landing.hosted.openText' | translate }}</p>
+        <a class="btn-primary btn-block" routerLink="/login">{{ 'landing.hosted.openSignIn' | translate }}</a>
+      }
+    </section>
+
+    <section class="card stack--tight">
+      <h2 class="section-title">{{ 'landing.selfHost.title' | translate }}</h2>
+      <p class="body-text">{{ 'landing.selfHost.text' | translate }}</p>
+      <a class="btn-secondary btn-block" [href]="info.repositoryUrl" target="_blank" rel="noopener">
+        {{ 'landing.selfHost.link' | translate }}
+      </a>
+    </section>
+  }
+
+  <p class="caption">{{ 'today.disclaimer' | translate }}</p>
+  <app-legal-links />
+</main>

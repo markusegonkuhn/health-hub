@@ -34,6 +34,8 @@ export const appConfig = {
     appUrl,
     timezone: process.env.TZ_NAME || 'Europe/Berlin',
     registrationMode: readRegistrationMode(process.env.REGISTRATION_MODE),
+    /** Where the landing page sends people who want to host it themselves. */
+    repositoryUrl: (process.env.PUBLIC_REPOSITORY_URL || 'https://github.com/markusegonkuhn/health-hub').trim(),
     /** Shown on the login and consent pages; required by law once others sign up. */
     legal: {
         imprintUrl: (process.env.IMPRINT_URL || '').trim(),

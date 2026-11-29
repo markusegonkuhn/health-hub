@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { RegistrationMode } from '../../core/models/api.models';
@@ -13,7 +13,7 @@ const ERROR_QUERY_PARAM = 'error';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, TranslatePipe, LegalLinks],
+  imports: [FormsModule, RouterLink, TranslatePipe, LegalLinks],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

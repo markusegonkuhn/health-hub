@@ -1,8 +1,13 @@
 import { Routes } from '@angular/router';
-import { authGuard, consentGuard, guestGuard } from './core/guards/auth.guard';
+import { authGuard, consentGuard, guestGuard, landingGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'today' },
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [landingGuard],
+    loadComponent: () => import('./features/landing/landing').then((m) => m.Landing),
+  },
   {
     path: 'login',
     canActivate: [guestGuard],

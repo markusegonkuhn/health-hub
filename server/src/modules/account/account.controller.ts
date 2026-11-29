@@ -12,6 +12,7 @@ import {
     updateProfile,
     writeAccountExport
 } from './account.service';
+import { acceptsAccessRequests } from '../access-requests/access-requests.service';
 import { CURRENT_CONSENT_VERSION } from './consent';
 
 /** Public: what the login and consent pages need to know about this instance. */
@@ -19,6 +20,8 @@ export const getInstanceInfo = (_req: Request, res: Response): void => {
     res.json({
         registrationMode: appConfig.registrationMode,
         consentVersion: CURRENT_CONSENT_VERSION,
+        acceptsAccessRequests: acceptsAccessRequests(),
+        repositoryUrl: appConfig.repositoryUrl,
         imprintUrl: appConfig.legal.imprintUrl || null,
         privacyUrl: appConfig.legal.privacyUrl || null
     });

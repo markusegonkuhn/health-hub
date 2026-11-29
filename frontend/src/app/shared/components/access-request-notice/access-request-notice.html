@@ -1,0 +1,3 @@
+@if (openCount() > 0) {
+  <a class="notice link-plain" routerLink="/connections">{{ 'accessRequests.notice' | translate: { count: openCount() } }}</a>
+}

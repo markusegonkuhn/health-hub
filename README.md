@@ -1,7 +1,8 @@
 # Health Hub
 
-A self-hosted, single-user cardiovascular dashboard (PWA) that answers four questions from
-wearable and home measurements, using only markers with solid evidence behind them:
+A cardiovascular dashboard (PWA) that answers four questions from wearable and home
+measurements, using only markers with solid evidence behind them. Host it yourself for one
+person, or run it for a group with invitations:
 
 1. **How is my heart doing?** Home blood pressure (ESH protocol), resting heart rate, heart
    rhythm (premature-beat pattern from Polar H10 RR intervals), body weight, lipids and glucose.
@@ -20,6 +21,10 @@ range, not against population scores.
 
 > **Not a medical device.** Health Hub is for self-observation. It does not diagnose anything.
 > If something looks unusual, talk to a doctor.
+
+**Don't want to host it?** A hosted instance at
+[health.markus-egon-kuhn.de](https://health.markus-egon-kuhn.de) will open for a small group
+soon. You can request an invitation on its start page as soon as invitations are open.
 
 The user interface is available in **English** and **German**. It follows the browser language
 (English for anything other than German) and can be switched under *Connections*.
@@ -81,6 +86,10 @@ All settings are documented in [server/.env.example](server/.env.example).
 | `invite` | a small group | Google addresses the owner invites under *Connections → Invitations* |
 | `open` | a public instance | anyone with a verified Google account |
 
+In `invite` and `open` mode, visitors see a landing page with both ways in: request an
+invitation (the owner sees new requests on *Today* and invites with one tap, then sends a
+prepared email) or host it yourself. Unanswered requests are deleted after 90 days.
+
 Every account only ever sees its own data. Members accept a health data consent before the app
 opens (Art. 9 GDPR), and can download all their data or delete their account with everything in
 it at any time. Set `IMPRINT_URL` and `PRIVACY_URL` before you let others in.
@@ -128,6 +137,7 @@ Members without the current consent only reach `/api/auth` and `/api/account`.
 | `/api/auth` | Login (password or Google), current user, sign out everywhere |
 | `/api/account` | Instance info, profile, consent, export, account deletion |
 | `/api/invitations` | Invitations (admin, invite mode) |
+| `/api/access-requests` | Public request form; listing, inviting, declining for the admin |
 | `/api/status` | The four answers with level, sentence and facts |
 | `/api/blood-pressure` | Measurements, photo recognition, ESH weekly summary |
 | `/api/polar-sessions` | H10 recordings with RR intervals and derived summary |

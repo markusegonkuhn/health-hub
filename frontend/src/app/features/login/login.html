@@ -10,6 +10,9 @@
       @if (mode !== 'open') {
         <p class="caption">{{ 'login.access.' + mode | translate }}</p>
       }
+      @if (mode === 'invite') {
+        <a class="btn-link" routerLink="/">{{ 'login.requestInvitation' | translate }}</a>
+      }
     }
 
     @if (errorMessage(); as message) {

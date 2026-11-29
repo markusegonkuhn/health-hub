@@ -16,6 +16,7 @@ import { BloodPressureService } from '../../core/services/blood-pressure.service
 import { GoogleHealthService } from '../../core/services/google-health.service';
 import { MetricsService } from '../../core/services/metrics.service';
 import { PolarSessionService } from '../../core/services/polar-session.service';
+import { AccessRequestNotice } from '../../shared/components/access-request-notice/access-request-notice';
 import { DayTags } from '../../shared/components/day-tags/day-tags';
 import { MetricTile } from '../../shared/components/metric-tile/metric-tile';
 import { NightCheck } from '../../shared/components/night-check/night-check';
@@ -42,7 +43,7 @@ const STATUS_QUESTIONS: StatusQuestion[] = [
 
 @Component({
   selector: 'app-today',
-  imports: [RouterLink, TranslatePipe, DayTags, MetricTile, NightCheck, PolarSessionRow, StatusCard, StatusTile],
+  imports: [AccessRequestNotice, RouterLink, TranslatePipe, DayTags, MetricTile, NightCheck, PolarSessionRow, StatusCard, StatusTile],
   templateUrl: './today.html',
   styleUrl: './today.scss',
 })

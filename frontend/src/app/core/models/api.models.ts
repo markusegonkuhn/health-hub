@@ -12,6 +12,8 @@ export interface AuthenticatedUser {
 export interface InstanceInfo {
   registrationMode: RegistrationMode;
   consentVersion: string;
+  acceptsAccessRequests: boolean;
+  repositoryUrl: string;
   imprintUrl: string | null;
   privacyUrl: string | null;
 }
@@ -22,6 +24,13 @@ export interface AccountProfile {
   birthYear: number | null;
   consentVersion: string | null;
   consentAcceptedAt: string | null;
+}
+
+export interface AccessRequest {
+  id: string;
+  email: string;
+  message: string | null;
+  createdAt: string;
 }
 
 export interface Invitation {
