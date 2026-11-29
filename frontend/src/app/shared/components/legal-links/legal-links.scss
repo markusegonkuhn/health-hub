@@ -1,0 +1,7 @@
+@use '../../../../styles/variables' as *;
+
+.legal-links {
+  display: flex;
+  justify-content: center;
+  column-gap: $space-md;
+}

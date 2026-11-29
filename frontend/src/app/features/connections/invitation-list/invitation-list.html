@@ -1,0 +1,42 @@
+<section class="card stack">
+  <h2 class="section-title">{{ 'invitations.title' | translate }}</h2>
+  <p class="caption">{{ 'invitations.hint' | translate }}</p>
+
+  <form class="stack--tight" (ngSubmit)="invite()">
+    <label class="field">
+      <span class="field__label">{{ 'invitations.email' | translate }}</span>
+      <input class="input" type="email" name="email" autocomplete="off" required [(ngModel)]="email" />
+    </label>
+    <button class="btn-primary" type="submit" [disabled]="isBusy() || !email">{{ 'invitations.invite' | translate }}</button>
+  </form>
+
+  @if (errorMessage(); as text) {
+    <p class="form-error" role="alert">{{ text }}</p>
+  }
+
+  @if (invitations().length === 0) {
+    <p class="caption">{{ 'invitations.empty' | translate }}</p>
+  } @else {
+    <div class="card--flush">
+      @for (invitation of invitations(); track invitation.id) {
+        <div class="list-row">
+          <div class="list-row__label">
+            <span class="body-text">{{ invitation.email }}</span>
+            <span class="caption">
+              @if (invitation.acceptedAt) {
+                {{ 'invitations.accepted' | translate: { day: i18n.formatDayWithYear(invitation.acceptedAt.slice(0, 10)) } }}
+              } @else {
+                {{ 'invitations.pending' | translate }}
+              }
+            </span>
+          </div>
+          @if (!invitation.acceptedAt) {
+            <button class="btn-link" type="button" [disabled]="isBusy()" (click)="withdraw(invitation)">
+              {{ 'invitations.withdraw' | translate }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+</section>

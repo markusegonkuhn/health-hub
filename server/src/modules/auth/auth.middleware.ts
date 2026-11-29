@@ -4,6 +4,7 @@ import { Types } from 'mongoose';
 import { appConfig } from '../../config/app.config';
 import { User, UserDocument } from '../../models/user.model';
 import { sendErrorKey } from '../../utilities/send-error';
+import { needsConsent } from '../account/consent';
 
 export interface AuthenticatedRequest extends Request {
     currentUser?: UserDocument;
@@ -12,6 +13,8 @@ export interface AuthenticatedRequest extends Request {
 const BEARER_PREFIX = 'Bearer ';
 const MILLISECONDS_PER_SECOND = 1000;
 export const JWT_ALGORITHM = 'HS256';
+/** Reachable before the health data consent: signing in, the account itself and its deletion. */
+const ROUTES_BEFORE_CONSENT = new Set(['/api/auth', '/api/account']);
 
 interface SessionClaims {
     sub?: unknown;
@@ -55,11 +58,24 @@ export const requireAuth = async (
             sendErrorKey(res, 401, 'error.sessionExpired');
             return;
         }
+        if (needsConsent(user) && !ROUTES_BEFORE_CONSENT.has(req.baseUrl)) {
+            sendErrorKey(res, 403, 'error.consentRequired');
+            return;
+        }
         req.currentUser = user;
         next();
     } catch {
         sendErrorKey(res, 401, 'error.sessionExpired');
     }
+};
+
+/** Only behind `requireAuth`: instance administration such as invitations. */
+export const requireAdmin = (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
+    if (req.currentUser?.role !== 'admin') {
+        sendErrorKey(res, 403, 'error.adminOnly');
+        return;
+    }
+    next();
 };
 
 /** The authenticated user's id; only call behind `requireAuth`. */

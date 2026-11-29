@@ -12,6 +12,13 @@ const readList = (value: string | undefined, fallback: string): string[] =>
         .map((entry) => entry.trim())
         .filter(Boolean);
 
+export const REGISTRATION_MODES = ['owner', 'invite', 'open'] as const;
+export type RegistrationMode = (typeof REGISTRATION_MODES)[number];
+
+/** owner: only OWNER_EMAIL (self-hosting). invite: invited emails. open: anyone with Google. */
+const readRegistrationMode = (value: string | undefined): RegistrationMode =>
+    REGISTRATION_MODES.includes(value as RegistrationMode) ? (value as RegistrationMode) : 'owner';
+
 const appUrl = (process.env.APP_URL || 'http://localhost:4200').replace(/\/$/, '');
 
 export const appConfig = {
@@ -26,6 +33,12 @@ export const appConfig = {
     /** Public origin of the PWA; OAuth callbacks land there and redirect back into it. */
     appUrl,
     timezone: process.env.TZ_NAME || 'Europe/Berlin',
+    registrationMode: readRegistrationMode(process.env.REGISTRATION_MODE),
+    /** Shown on the login and consent pages; required by law once others sign up. */
+    legal: {
+        imprintUrl: (process.env.IMPRINT_URL || '').trim(),
+        privacyUrl: (process.env.PRIVACY_URL || '').trim()
+    },
     /** Single-user app: the owner account is created from these on first start. */
     owner: {
         email: (process.env.OWNER_EMAIL || '').trim().toLowerCase(),

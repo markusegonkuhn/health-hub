@@ -13,7 +13,10 @@ import { BottomNav } from './shared/components/bottom-nav/bottom-nav';
 export class App {
   private readonly authService = inject(AuthService);
 
-  protected readonly showNavigation = computed(() => this.authService.currentUser() !== null);
+  protected readonly showNavigation = computed(() => {
+    const user = this.authService.currentUser();
+    return user !== null && !user.needsConsent;
+  });
 
   constructor() {
     document.title = inject(I18nService).translate('app.documentTitle');

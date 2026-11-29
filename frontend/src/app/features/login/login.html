@@ -1,4 +1,4 @@
-<main class="screen screen--centered">
+<main class="screen screen--centered stack">
   <section class="card stack">
     <p class="eyebrow">{{ 'app.name' | translate }}</p>
     <h1 class="page-title">{{ 'login.title' | translate }}</h1>
@@ -6,7 +6,11 @@
     <button class="btn-primary btn-block" type="button" [disabled]="isSubmitting()" (click)="signInWithGoogle()">
       {{ 'login.withGoogle' | translate }}
     </button>
-    <p class="caption">{{ 'login.ownerOnly' | translate }}</p>
+    @if (registrationMode(); as mode) {
+      @if (mode !== 'open') {
+        <p class="caption">{{ 'login.access.' + mode | translate }}</p>
+      }
+    }
 
     @if (errorMessage(); as message) {
       <p class="notice notice--danger" role="alert">{{ message }}</p>
@@ -37,4 +41,6 @@
       <button class="btn-link" type="button" (click)="showPasswordForm()">{{ 'login.withPassword' | translate }}</button>
     }
   </section>
+
+  <app-legal-links />
 </main>

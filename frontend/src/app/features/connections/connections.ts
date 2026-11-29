@@ -2,10 +2,13 @@ import { Component, computed, DestroyRef, inject, input, OnInit, signal } from '
 import { I18nService } from '../../core/i18n/i18n.service';
 import { SUPPORTED_LANGUAGES } from '../../core/i18n/language.helper';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { GoogleHealthStatus } from '../../core/models/api.models';
+import { GoogleHealthStatus, RegistrationMode } from '../../core/models/api.models';
+import { AccountService } from '../../core/services/account.service';
 import { AuthService } from '../../core/services/auth.service';
 import { GoogleHealthService } from '../../core/services/google-health.service';
 import { HeartRateMonitorService } from '../../core/services/heart-rate-monitor.service';
+import { AccountSettings } from './account-settings/account-settings';
+import { InvitationList } from './invitation-list/invitation-list';
 
 /** `?google=` values the OAuth callback redirects back with. */
 const CALLBACK_RESULTS = ['connected', 'denied', 'failed'];
@@ -14,13 +17,14 @@ const SYNC_POLL_INTERVAL_MS = 4000;
 
 @Component({
   selector: 'app-connections',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, AccountSettings, InvitationList],
   templateUrl: './connections.html',
   styleUrl: './connections.scss',
 })
 export class Connections implements OnInit {
   private readonly googleHealthService = inject(GoogleHealthService);
   private readonly authService = inject(AuthService);
+  private readonly accountService = inject(AccountService);
   protected readonly i18n = inject(I18nService);
   protected readonly monitor = inject(HeartRateMonitorService);
   protected readonly languages = SUPPORTED_LANGUAGES;
@@ -29,6 +33,11 @@ export class Connections implements OnInit {
   readonly google = input<string>();
 
   protected readonly status = signal<GoogleHealthStatus | null>(null);
+  private readonly registrationMode = signal<RegistrationMode | null>(null);
+  /** Invitations only matter to the admin, and only while the instance runs on invitations. */
+  protected readonly canManageInvitations = computed(
+    () => this.authService.currentUser()?.role === 'admin' && this.registrationMode() === 'invite',
+  );
   protected readonly isBusy = signal(false);
   protected readonly message = signal<string | null>(null);
   protected readonly failedSources = computed(() =>
@@ -50,6 +59,15 @@ export class Connections implements OnInit {
       this.message.set(this.i18n.translate(`connections.google.callback.${callbackResult}`));
     }
     void this.loadStatus();
+    void this.loadRegistrationMode();
+  }
+
+  private async loadRegistrationMode(): Promise<void> {
+    try {
+      this.registrationMode.set((await this.accountService.getInstanceInfo()).registrationMode);
+    } catch {
+      // Without it the invitation card just stays hidden.
+    }
   }
 
   protected async connectGoogle(): Promise<void> {

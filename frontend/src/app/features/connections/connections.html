@@ -98,6 +98,12 @@
     <p class="caption">{{ 'connections.bloodPressure.description' | translate }}</p>
   </section>
 
+  <app-account-settings />
+
+  @if (canManageInvitations()) {
+    <app-invitation-list />
+  }
+
   <section class="card stack">
     <h2 class="section-title">{{ 'connections.language.title' | translate }}</h2>
     <div class="chip-row">

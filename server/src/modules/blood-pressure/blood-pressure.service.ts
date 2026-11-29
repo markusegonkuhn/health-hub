@@ -9,7 +9,7 @@ import {
 } from '../../models/blood-pressure-reading.model';
 import { AppError } from '../../utilities/app-error';
 import { addDays, hourInTimezone, toCalendarDay, todayCalendarDay } from '../../utilities/calendar-date';
-import { deleteDisplayPhoto, PHOTO_FILE_PATTERN } from './display-photo.store';
+import { deleteDisplayPhoto, PHOTO_FILE_PATTERN, resolveDisplayPhotoPath } from './display-photo.store';
 
 /** ESH threshold for the home measurement average (concept §5.1). */
 export const HOME_BP_ELEVATED_SYSTOLIC = 135;
@@ -57,6 +57,10 @@ export const createReading = async (
     if (input.systolic <= input.diastolic) {
         throw new AppError('bloodPressure.systolicMustExceedDiastolic');
     }
+    // A photo name is random, but it must never end up attached to someone else's reading.
+    if (input.photoFile && (await BloodPressureReading.exists({ photoFile: input.photoFile }))) {
+        throw new AppError('bloodPressure.photoNotFound', 404);
+    }
     const measuredAt = input.measuredAt ? new Date(input.measuredAt) : new Date();
     return BloodPressureReading.create({
         userId: new Types.ObjectId(userId),
@@ -97,6 +101,15 @@ export const setFollowsProtocol = async (
         throw new AppError('bloodPressure.readingNotFound', 404);
     }
     return reading;
+};
+
+/** The photo of one of the user's own readings; any other name is "not found". */
+export const resolveOwnPhotoPath = async (userId: string, photoFile: string): Promise<string> => {
+    const path = resolveDisplayPhotoPath(photoFile);
+    if (!(await BloodPressureReading.exists({ userId, photoFile }))) {
+        throw new AppError('bloodPressure.photoNotFound', 404);
+    }
+    return path;
 };
 
 export const deleteReading = async (userId: string, readingId: string): Promise<void> => {

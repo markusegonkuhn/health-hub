@@ -1,0 +1,12 @@
+@if (instance(); as info) {
+  @if (info.imprintUrl || info.privacyUrl) {
+    <nav class="legal-links">
+      @if (info.imprintUrl) {
+        <a class="btn-link" [href]="info.imprintUrl" target="_blank" rel="noopener">{{ 'legal.imprint' | translate }}</a>
+      }
+      @if (info.privacyUrl) {
+        <a class="btn-link" [href]="info.privacyUrl" target="_blank" rel="noopener">{{ 'legal.privacy' | translate }}</a>
+      }
+    </nav>
+  }
+}

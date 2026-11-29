@@ -10,13 +10,11 @@ import {
 } from '../../models/polar-session.model';
 import { AppError } from '../../utilities/app-error';
 import { calculateCoefficientOfVariation, calculateRmssd, removeRrArtefacts } from '../../utilities/rr-analysis';
-import { appConfig } from '../../config/app.config';
+import { findUserAge } from '../account/account.service';
 import { evaluateCycleTest } from '../../utilities/cycle-test';
 
 /** Without a configured birth year the age correction assumes 35 (the nomogram's middle). */
 const DEFAULT_AGE = 35;
-const ownerAge = (): number =>
-    appConfig.owner.birthYear ? new Date().getFullYear() - appConfig.owner.birthYear : DEFAULT_AGE;
 
 const RECOVERY_WINDOW_MS = 60_000;
 /** A sample this close to the 60 s mark still counts as "after 60 s". */
@@ -100,7 +98,8 @@ export const calculateHeartRateRecovery = (
     };
 };
 
-export const summarizeSession = (input: SessionInput): SessionSummary => {
+/** `age` comes from the user's profile; without it the cycle test assumes DEFAULT_AGE. */
+export const summarizeSession = (input: SessionInput, age: number | null = null): SessionSummary => {
     const cleaned = removeRrArtefacts(input.rrIntervalsMs);
     const rmssd = calculateRmssd(cleaned.intervalsMs);
     const plausibleSamples = input.heartRateSamples.filter(isPlausibleSample);
@@ -122,7 +121,7 @@ export const summarizeSession = (input: SessionInput): SessionSummary => {
         heartRateRecovery: calculateHeartRateRecovery(plausibleSamples, input.exertionEndOffsetMs),
         cycleTest:
             input.type === 'cycle-test' && input.cycleTest
-                ? evaluateCycleTest(plausibleSamples, input.cycleTest.watts, input.cycleTest.bodyWeightKg, ownerAge())
+                ? evaluateCycleTest(plausibleSamples, input.cycleTest.watts, input.cycleTest.bodyWeightKg, age ?? DEFAULT_AGE)
                 : null
     };
 };
@@ -144,7 +143,7 @@ export const createSession = async (userId: string, input: SessionInput): Promis
         heartRateSamples: input.heartRateSamples,
         exertionEndOffsetMs: input.exertionEndOffsetMs,
         rawPackets: input.rawPackets ?? [],
-        summary: summarizeSession(input)
+        summary: summarizeSession(input, await findUserAge(userId))
     });
 };
 

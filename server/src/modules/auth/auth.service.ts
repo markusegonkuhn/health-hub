@@ -2,10 +2,13 @@ import { randomBytes } from 'crypto';
 import bcrypt from 'bcrypt';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { appConfig } from '../../config/app.config';
-import { User, UserDocument } from '../../models/user.model';
+import { Invitation } from '../../models/invitation.model';
+import { User, UserDocument, UserRole } from '../../models/user.model';
 import { AppError } from '../../utilities/app-error';
 import { logger } from '../../utilities/logger';
+import { needsConsent } from '../account/consent';
 import { JWT_ALGORITHM } from './auth.middleware';
+import { decideGoogleSignIn } from './sign-in-policy';
 
 const BCRYPT_ROUNDS = 12;
 const MIN_PASSWORD_LENGTH = 10;
@@ -16,6 +19,9 @@ const TIMING_EQUALISER_HASH = bcrypt.hashSync(randomBytes(UNUSABLE_PASSWORD_BYTE
 export interface AuthenticatedUserPayload {
     id: string;
     email: string;
+    role: UserRole;
+    /** The PWA shows the consent page first and the API refuses data access until then. */
+    needsConsent: boolean;
 }
 
 export interface AuthResult {
@@ -25,8 +31,14 @@ export interface AuthResult {
 
 export const toAuthenticatedUserPayload = (user: UserDocument): AuthenticatedUserPayload => ({
     id: String(user._id),
-    email: user.email
+    email: user.email,
+    role: user.role,
+    needsConsent: needsConsent(user)
 });
+
+/** Accounts created through Google never get a password that could be guessed. */
+const createUnusablePasswordHash = (): Promise<string> =>
+    bcrypt.hash(randomBytes(UNUSABLE_PASSWORD_BYTES).toString('hex'), BCRYPT_ROUNDS);
 
 export const issueToken = (user: UserDocument): string =>
     jwt.sign({ sub: String(user._id) }, appConfig.jwtSecret, {
@@ -50,31 +62,75 @@ export const revokeAllSessions = async (user: UserDocument): Promise<void> => {
 };
 
 /**
- * Single-user app: there is no registration. The owner account is created
- * from OWNER_EMAIL the first time the server starts. Without OWNER_PASSWORD
- * the account gets an unusable random hash and can only sign in with Google.
+ * The owner account comes from OWNER_EMAIL: created on the first start, and
+ * kept as admin afterwards. Without OWNER_PASSWORD it gets an unusable random
+ * hash and can only sign in with Google. OWNER_BIRTH_YEAR seeds the profile once.
  */
 export const ensureOwnerAccount = async (): Promise<void> => {
-    if ((await User.estimatedDocumentCount()) > 0) {
+    const { email, password, birthYear } = appConfig.owner;
+    if (!email) {
+        logger.warn('Set OWNER_EMAIL to create the owner account.');
         return;
     }
-    const { email, password } = appConfig.owner;
-    if (!email) {
-        logger.warn('No user yet. Set OWNER_EMAIL to create one.');
+    const existing = await User.findOne({ email });
+    if (existing) {
+        await promoteToOwner(existing, birthYear);
         return;
     }
     const hasUsablePassword = password.length >= MIN_PASSWORD_LENGTH;
-    const secret = hasUsablePassword ? password : randomBytes(UNUSABLE_PASSWORD_BYTES).toString('hex');
-    await User.create({ email, passwordHash: await bcrypt.hash(secret, BCRYPT_ROUNDS) });
+    const passwordHash = hasUsablePassword ? await bcrypt.hash(password, BCRYPT_ROUNDS) : await createUnusablePasswordHash();
+    await User.create({ email, passwordHash, role: 'admin', birthYear });
     logger.info(hasUsablePassword ? 'Owner account created' : 'Owner account created (Google sign-in only)');
 };
 
-/** Only the owner may sign in, whichever way they prove who they are. */
-export const findOwnerByEmail = async (email: string): Promise<UserDocument> => {
+const promoteToOwner = async (owner: UserDocument, birthYear: number | null): Promise<void> => {
+    let changed = false;
+    if (owner.role !== 'admin') {
+        owner.role = 'admin';
+        changed = true;
+    }
+    if (owner.birthYear == null && birthYear) {
+        owner.birthYear = birthYear;
+        changed = true;
+    }
+    if (changed) {
+        await owner.save();
+    }
+};
+
+/** The account for a Google-verified address, created on first sign-in where the mode allows it. */
+export const resolveGoogleUser = async (email: string, googleSubject: string): Promise<UserDocument> => {
     const normalizedEmail = email.trim().toLowerCase();
-    const user = normalizedEmail === appConfig.owner.email ? await User.findOne({ email: normalizedEmail }) : null;
-    if (!user) {
+    const existingUser = await User.findOne({ email: normalizedEmail });
+    const invitation = existingUser ? null : await Invitation.findOne({ email: normalizedEmail, acceptedAt: null });
+    const decision = decideGoogleSignIn({
+        mode: appConfig.registrationMode,
+        ownerEmail: appConfig.owner.email,
+        email: normalizedEmail,
+        googleSubject,
+        existingUser,
+        hasOpenInvitation: invitation !== null
+    });
+    if (decision === 'denied' || decision === 'otherGoogleAccount') {
         throw new AppError('auth.accountNotAllowed', 403);
     }
-    return user;
+    if (decision === 'signInExisting') {
+        if (!existingUser!.googleSubject) {
+            existingUser!.googleSubject = googleSubject;
+            await existingUser!.save();
+        }
+        return existingUser!;
+    }
+    const member = await User.create({
+        email: normalizedEmail,
+        passwordHash: await createUnusablePasswordHash(),
+        role: 'member',
+        googleSubject
+    });
+    if (invitation) {
+        invitation.acceptedAt = new Date();
+        await invitation.save();
+    }
+    logger.info('Member account created');
+    return member;
 };

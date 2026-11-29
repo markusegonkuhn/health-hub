@@ -2,7 +2,7 @@ import { OAuth2Client } from 'google-auth-library';
 import jwt from 'jsonwebtoken';
 import { appConfig, isGoogleHealthConfigured } from '../../config/app.config';
 import { AppError } from '../../utilities/app-error';
-import { AuthResult, findOwnerByEmail, issueToken, toAuthenticatedUserPayload } from './auth.service';
+import { AuthResult, issueToken, resolveGoogleUser, toAuthenticatedUserPayload } from './auth.service';
 import { JWT_ALGORITHM } from './auth.middleware';
 
 /** Sign-in needs nothing but the verified address; health data is a separate consent. */
@@ -36,7 +36,7 @@ const assertValidState = (state: string): void => {
     }
 };
 
-/** Exchanges the code, verifies Google's ID token and lets only the owner in. */
+/** Exchanges the code, verifies Google's ID token and lets in whoever the registration mode allows. */
 export const completeGoogleSignIn = async (code: string, state: string): Promise<AuthResult> => {
     assertValidState(state);
     const client = createClient();
@@ -46,9 +46,9 @@ export const completeGoogleSignIn = async (code: string, state: string): Promise
     }
     const ticket = await client.verifyIdToken({ idToken: tokens.id_token, audience: appConfig.google.clientId });
     const payload = ticket.getPayload();
-    if (!payload?.email || payload.email_verified !== true) {
+    if (!payload?.email || payload.email_verified !== true || !payload.sub) {
         throw new AppError('auth.googleSignInFailed', 401);
     }
-    const user = await findOwnerByEmail(payload.email);
+    const user = await resolveGoogleUser(payload.email, payload.sub);
     return { token: issueToken(user), user: toAuthenticatedUserPayload(user) };
 };

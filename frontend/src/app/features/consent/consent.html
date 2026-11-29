@@ -1,0 +1,36 @@
+<main class="screen stack">
+  <header class="stack--tight">
+    <p class="eyebrow">{{ 'app.name' | translate }}</p>
+    <h1 class="page-title">{{ 'consent.title' | translate }}</h1>
+    <p class="lead">{{ 'consent.intro' | translate }}</p>
+  </header>
+
+  <section class="card stack">
+    @for (section of sections; track section) {
+      <div class="stack--tight">
+        <h2 class="section-title">{{ 'consent.section.' + section + '.title' | translate }}</h2>
+        <p class="body-text">{{ 'consent.section.' + section + '.text' | translate }}</p>
+      </div>
+    }
+  </section>
+
+  <section class="card stack">
+    <label class="consent">
+      <input class="consent__box" type="checkbox" name="consent" [(ngModel)]="isAccepted" />
+      <span class="body-text">{{ 'consent.checkbox' | translate }}</span>
+    </label>
+
+    @if (errorMessage(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <button class="btn-primary btn-block" type="button" [disabled]="!isAccepted || isSubmitting()" (click)="accept()">
+      {{ 'consent.accept' | translate }}
+    </button>
+    <button class="btn-ghost btn-block" type="button" [disabled]="isSubmitting()" (click)="decline()">
+      {{ 'consent.decline' | translate }}
+    </button>
+  </section>
+
+  <app-legal-links />
+</main>

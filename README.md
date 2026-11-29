@@ -67,9 +67,28 @@ npm test                             # backend unit tests
 ```
 
 The server refuses to start without a random `JWT_SECRET` of at least 32 characters.
-The owner account is created on first start from `OWNER_EMAIL` / `OWNER_PASSWORD`.
-Set `OWNER_BIRTH_YEAR` to enable the age-based fitness thresholds. All settings are documented
-in [server/.env.example](server/.env.example).
+The owner account is created on first start from `OWNER_EMAIL` / `OWNER_PASSWORD`. The year of
+birth for the age-based fitness thresholds is set in the app under *Connections → Account*.
+All settings are documented in [server/.env.example](server/.env.example).
+
+### Self-hosted or hosted for others
+
+`REGISTRATION_MODE` decides who may sign in:
+
+| Mode | For | Sign-in |
+|---|---|---|
+| `owner` (default) | self-hosting for yourself | only `OWNER_EMAIL` |
+| `invite` | a small group | Google addresses the owner invites under *Connections → Invitations* |
+| `open` | a public instance | anyone with a verified Google account |
+
+Every account only ever sees its own data. Members accept a health data consent before the app
+opens (Art. 9 GDPR), and can download all their data or delete their account with everything in
+it at any time. Set `IMPRINT_URL` and `PRIVACY_URL` before you let others in.
+
+While your Google Cloud project is in *Testing*, Google only lets in the test users you list in
+the console (up to 100), and their Fitbit authorisation expires after 7 days. `open` only makes
+sense once Google has verified the app for the Health API scopes. The time zone (`TZ_NAME`)
+applies to the whole instance.
 
 ### Fitbit via the Google Health API (optional)
 
@@ -101,11 +120,14 @@ confirmed in the app. Without a key, values are typed in by hand.
 
 ## API
 
-All endpoints except login live behind the JWT and are filtered by user.
+All endpoints except login and `/api/account/instance` live behind the JWT and are filtered by user.
+Members without the current consent only reach `/api/auth` and `/api/account`.
 
 | Prefix | Purpose |
 |---|---|
-| `/api/auth` | Login (password or Google), current user |
+| `/api/auth` | Login (password or Google), current user, sign out everywhere |
+| `/api/account` | Instance info, profile, consent, export, account deletion |
+| `/api/invitations` | Invitations (admin, invite mode) |
 | `/api/status` | The four answers with level, sentence and facts |
 | `/api/blood-pressure` | Measurements, photo recognition, ESH weekly summary |
 | `/api/polar-sessions` | H10 recordings with RR intervals and derived summary |
@@ -125,7 +147,8 @@ registering it in `i18n.service.ts` and `language.helper.ts`.
 
 ## Security
 
-- Single owner account, no registration. Passwords are hashed with bcrypt, login is rate limited.
+- Registration only as `REGISTRATION_MODE` allows (see above). An account stays bound to the Google
+  account that first used it. Passwords are hashed with bcrypt, login is rate limited.
 - Sessions are HS256 JWTs (`JWT_EXPIRES_IN`, default 30 days). *Sign out* ends the sessions on
   every device.
 - The API binds to `127.0.0.1` by default and expects a reverse proxy in front (`TRUST_PROXY=1`).

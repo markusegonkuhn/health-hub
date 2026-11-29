@@ -1,0 +1,38 @@
+<section class="card stack">
+  <h2 class="section-title">{{ 'account.title' | translate }}</h2>
+  @if (account(); as current) {
+    <p class="caption">{{ current.email }}</p>
+
+    <form class="stack--tight" (ngSubmit)="saveBirthYear()">
+      <label class="field">
+        <span class="field__label">{{ 'account.birthYear' | translate }}</span>
+        <input class="input" type="number" name="birthYear" inputmode="numeric" min="1900" [(ngModel)]="birthYear" />
+        <span class="field__hint">{{ 'account.birthYearHint' | translate }}</span>
+      </label>
+      <button class="btn-secondary" type="submit" [disabled]="isBusy()">{{ 'common.save' | translate }}</button>
+    </form>
+
+    <div class="stack--tight">
+      <button class="btn-secondary" type="button" [disabled]="isBusy()" (click)="downloadExport()">
+        {{ 'account.export' | translate }}
+      </button>
+      <p class="caption">{{ 'account.exportHint' | translate }}</p>
+    </div>
+
+    @if (current.role === 'member') {
+      <div class="stack--tight">
+        <button class="btn-danger" type="button" [disabled]="isBusy()" (click)="deleteAccount()">
+          {{ 'account.delete' | translate }}
+        </button>
+        <p class="caption">{{ 'account.deleteHint' | translate }}</p>
+      </div>
+    }
+  }
+
+  @if (message(); as text) {
+    <p class="form-success">{{ text }}</p>
+  }
+  @if (errorMessage(); as text) {
+    <p class="form-error" role="alert">{{ text }}</p>
+  }
+</section>

@@ -1,6 +1,34 @@
+export type UserRole = 'admin' | 'member';
+export type RegistrationMode = 'owner' | 'invite' | 'open';
+
 export interface AuthenticatedUser {
   id: string;
   email: string;
+  role: UserRole;
+  /** Until the health data consent is accepted, the app shows nothing but the consent page. */
+  needsConsent: boolean;
+}
+
+export interface InstanceInfo {
+  registrationMode: RegistrationMode;
+  consentVersion: string;
+  imprintUrl: string | null;
+  privacyUrl: string | null;
+}
+
+export interface AccountProfile {
+  email: string;
+  role: UserRole;
+  birthYear: number | null;
+  consentVersion: string | null;
+  consentAcceptedAt: string | null;
+}
+
+export interface Invitation {
+  id: string;
+  email: string;
+  createdAt: string;
+  acceptedAt: string | null;
 }
 
 export interface AuthResponse {

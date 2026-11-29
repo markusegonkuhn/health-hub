@@ -1,4 +1,4 @@
-import { appConfig } from '../../config/app.config';
+import { findUserAge } from '../account/account.service';
 import { BloodPressureReading } from '../../models/blood-pressure-reading.model';
 import { HealthSample, SampleType } from '../../models/health-sample.model';
 import { PolarSession, SessionType } from '../../models/polar-session.model';
@@ -53,10 +53,6 @@ const WEIGHT_COMPARE_DAYS = 30;
 const MODERATE_ZONE_INDEXES = [1, 2];
 const VIGOROUS_ZONE_INDEXES = [3, 4];
 
-const ownerAge = (): number | null => {
-    const birthYear = appConfig.owner.birthYear;
-    return birthYear ? new Date().getFullYear() - birthYear : null;
-};
 
 const restingHeartRateMean = async (userId: string, fromDay: string, toDay: string): Promise<number | null> => {
     const samples = await HealthSample.find({ userId, type: 'resting-heart-rate', day: { $gte: fromDay, $lte: toDay } })
@@ -201,7 +197,7 @@ const toSleepInput = (overview: MetricOverview, onsets: SleepOnset[]): SleepInpu
 
 export const getHealthStatus = async (userId: string): Promise<HealthStatus> => {
     const today = todayCalendarDay();
-    const age = ownerAge();
+    const age = await findUserAge(userId);
     const [bloodPressure, overviews, earlyWarning, load, rhythm, recovery, bodyWeight, sleepOnsets, lab] = await Promise.all([
         getBloodPressureSummary(userId),
         Promise.all(

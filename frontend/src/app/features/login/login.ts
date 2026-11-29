@@ -3,14 +3,17 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { RegistrationMode } from '../../core/models/api.models';
+import { AccountService } from '../../core/services/account.service';
 import { AuthService } from '../../core/services/auth.service';
+import { LegalLinks } from '../../shared/components/legal-links/legal-links';
 
 const TOKEN_FRAGMENT_PARAM = 'token';
 const ERROR_QUERY_PARAM = 'error';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, LegalLinks],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -18,15 +21,26 @@ export class Login implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  private readonly accountService = inject(AccountService);
 
   protected email = '';
   protected password = '';
   protected readonly isSubmitting = signal(false);
   protected readonly isPasswordFormVisible = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly registrationMode = signal<RegistrationMode | null>(null);
 
   ngOnInit(): void {
     void this.takeOverGoogleSignInResult();
+    void this.loadRegistrationMode();
+  }
+
+  private async loadRegistrationMode(): Promise<void> {
+    try {
+      this.registrationMode.set((await this.accountService.getInstanceInfo()).registrationMode);
+    } catch {
+      // The hint under the button is optional.
+    }
   }
 
   protected signInWithGoogle(): void {

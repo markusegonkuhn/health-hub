@@ -26,6 +26,11 @@ export class AuthService {
     this.user.set(response.user);
   }
 
+  /** After the consent page: the server has stored the consent, the app may open up. */
+  markConsentGiven(): void {
+    this.user.update((user) => (user ? { ...user, needsConsent: false } : user));
+  }
+
   /** Leaves the PWA for Google; the server redirects back to /login with the token. */
   startGoogleSignIn(): void {
     window.location.assign('/api/auth/google/start');

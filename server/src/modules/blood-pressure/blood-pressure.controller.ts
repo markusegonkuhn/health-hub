@@ -10,9 +10,10 @@ import {
     listReadings,
     readingInputSchema,
     readingPatchSchema,
+    resolveOwnPhotoPath,
     setFollowsProtocol
 } from './blood-pressure.service';
-import { detectImageType, resolveDisplayPhotoPath, storeDisplayPhoto } from './display-photo.store';
+import { detectImageType, storeDisplayPhoto } from './display-photo.store';
 import { recognizeDisplayValues } from './display-recognition.service';
 
 const optionalDay = (value: unknown): string | undefined =>
@@ -99,9 +100,10 @@ export const recognizeBloodPressurePhoto = async (req: AuthenticatedRequest, res
     }
 };
 
-export const sendBloodPressurePhoto = (req: AuthenticatedRequest, res: Response): void => {
+export const sendBloodPressurePhoto = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     try {
-        res.sendFile(resolveDisplayPhotoPath(String(req.params.photoFile)), (error) => {
+        const photoPath = await resolveOwnPhotoPath(currentUserId(req), String(req.params.photoFile));
+        res.sendFile(photoPath, (error) => {
             if (error && !res.headersSent) {
                 sendErrorKey(res, 404, 'bloodPressure.photoNotFound');
             }
