@@ -366,7 +366,7 @@ export const translationsDe = {
   'auth.accountNotAllowed': 'Dieses Google-Konto hat keinen Zugang zu Health Hub.',
   'auth.googleSignInFailed': 'Die Anmeldung mit Google hat nicht geklappt. Bitte erneut versuchen.',
   'auth.googleSignInCancelled': 'Die Anmeldung mit Google wurde abgebrochen.',
-  'googleHealth.invalidState': 'Der Anmeldelink ist abgelaufen. Bitte erneut versuchen.',
+  'googleHealth.invalidState': 'Der Vorgang ist abgelaufen oder wurde in einem anderen Browser begonnen. Bitte erneut versuchen.',
   'polarSession.invalidData': 'Die Messung konnte nicht gespeichert werden (ungültige Daten).',
   'polarSession.invalidTimeRange': 'Die Messung hat keine gültige Dauer.',
   'polarSession.notFound': 'Messung nicht gefunden.',

@@ -8,7 +8,7 @@ import { AccountService } from '../../core/services/account.service';
 import { AuthService } from '../../core/services/auth.service';
 import { LegalLinks } from '../../shared/components/legal-links/legal-links';
 
-const TOKEN_FRAGMENT_PARAM = 'token';
+const CODE_FRAGMENT_PARAM = 'signInCode';
 const ERROR_QUERY_PARAM = 'error';
 
 @Component({
@@ -65,24 +65,28 @@ export class Login implements OnInit {
     }
   }
 
-  /** The server redirects back with `#token=…` on success or `?error=<key>` on failure. */
+  /** The server redirects back with `#signInCode=…` on success or `?error=<key>` on failure. */
   private async takeOverGoogleSignInResult(): Promise<void> {
-    const token = new URLSearchParams(window.location.hash.slice(1)).get(TOKEN_FRAGMENT_PARAM);
+    const signInCode = new URLSearchParams(window.location.hash.slice(1)).get(CODE_FRAGMENT_PARAM);
     const errorKey = new URLSearchParams(window.location.search).get(ERROR_QUERY_PARAM);
     if (errorKey) {
       this.errorMessage.set(this.i18n.translateErrorKey(errorKey));
     }
-    if (!token) {
+    if (!signInCode) {
       return;
     }
-    // The token must not stay in the address bar or the history.
+    // The code must not stay in the address bar or the history.
     history.replaceState(null, '', window.location.pathname);
     this.isSubmitting.set(true);
-    if (await this.authService.completeGoogleSignIn(token)) {
+    try {
+      await this.authService.completeGoogleSignIn(signInCode);
       await this.router.navigate(['/today']);
-      return;
+    } catch (error) {
+      this.errorMessage.set(this.i18n.translateApiError(error));
+      // The router keeps its own copy of the URL and would restore the spent code.
+      await this.router.navigate([], { queryParams: {}, replaceUrl: true });
+    } finally {
+      this.isSubmitting.set(false);
     }
-    this.isSubmitting.set(false);
-    this.errorMessage.set(this.i18n.translate('auth.googleSignInFailed'));
   }
 }

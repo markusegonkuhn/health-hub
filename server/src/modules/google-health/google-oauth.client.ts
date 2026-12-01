@@ -30,7 +30,7 @@ interface TokenEndpointResponse {
     error_description?: string;
 }
 
-export const buildAuthorizationUrl = (state: string): string => {
+export const buildAuthorizationUrl = (state: string, codeChallenge: string): string => {
     const query = new URLSearchParams({
         client_id: appConfig.google.clientId,
         redirect_uri: appConfig.google.redirectUri,
@@ -40,6 +40,8 @@ export const buildAuthorizationUrl = (state: string): string => {
         access_type: 'offline',
         prompt: 'consent',
         include_granted_scopes: 'true',
+        code_challenge: codeChallenge,
+        code_challenge_method: 'S256',
         state
     });
     return `${AUTHORIZATION_ENDPOINT}?${query.toString()}`;
@@ -70,8 +72,13 @@ const requestTokens = async (body: Record<string, string>): Promise<GoogleTokenS
     };
 };
 
-export const exchangeAuthorizationCode = (code: string): Promise<GoogleTokenSet> =>
-    requestTokens({ code, grant_type: 'authorization_code', redirect_uri: appConfig.google.redirectUri });
+export const exchangeAuthorizationCode = (code: string, codeVerifier: string): Promise<GoogleTokenSet> =>
+    requestTokens({
+        code,
+        code_verifier: codeVerifier,
+        grant_type: 'authorization_code',
+        redirect_uri: appConfig.google.redirectUri
+    });
 
 export const refreshAccessToken = (refreshToken: string): Promise<GoogleTokenSet> =>
     requestTokens({ refresh_token: refreshToken, grant_type: 'refresh_token' });

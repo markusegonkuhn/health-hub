@@ -31,15 +31,20 @@ export class AuthService {
     this.user.update((user) => (user ? { ...user, needsConsent: false } : user));
   }
 
-  /** Leaves the PWA for Google; the server redirects back to /login with the token. */
+  /** Leaves the PWA for Google; the server redirects back to /login with a one-time code. */
   startGoogleSignIn(): void {
     window.location.assign('/api/auth/google/start');
   }
 
-  /** Takes over the token the Google sign-in handed back and checks it with the server. */
-  async completeGoogleSignIn(token: string): Promise<boolean> {
-    this.storeToken(token);
-    return this.restoreSession();
+  /**
+   * Redeems the one-time code of the Google sign-in. The server only accepts it
+   * together with the cookie of the browser that started the sign-in, so a link
+   * sent by someone else cannot sign this browser into their account.
+   */
+  async completeGoogleSignIn(signInCode: string): Promise<void> {
+    const response = await firstValueFrom(this.http.post<AuthResponse>('/api/auth/google/exchange', { signInCode }));
+    this.storeToken(response.token);
+    this.user.set(response.user);
   }
 
   /** Restores the session on app start; silently clears an expired token. */

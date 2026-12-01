@@ -181,6 +181,8 @@ registering it in `i18n.service.ts` and `language.helper.ts`.
   account that first used it. Passwords are hashed with bcrypt, login is rate limited.
 - Sessions are HS256 JWTs (`JWT_EXPIRES_IN`, default 30 days). *Sign out* ends the sessions on
   every device.
+- Both OAuth flows are bound to the browser that started them (cookie nonce in the signed state,
+  PKCE), the Fitbit connection also to the signed-in account. No link ever carries a session token.
 - The API binds to `127.0.0.1` by default and expects a reverse proxy in front (`TRUST_PROXY=1`).
   Only set `HOST=0.0.0.0` if nothing else is in front, and then `TRUST_PROXY=0`.
 - Helmet with a strict Content Security Policy, CORS allowlist, request size limits.

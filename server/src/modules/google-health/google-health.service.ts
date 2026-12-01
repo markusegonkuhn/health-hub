@@ -1,14 +1,14 @@
-import jwt from 'jsonwebtoken';
 import { Types } from 'mongoose';
 import { appConfig, isGoogleHealthConfigured } from '../../config/app.config';
 import { GoogleConnection, GoogleConnectionDocument, SourceSyncResult } from '../../models/google-connection.model';
 import { RawDayBucket } from '../../models/raw-day-bucket.model';
+import { User } from '../../models/user.model';
 import { AppError } from '../../utilities/app-error';
 import { addDays, todayCalendarDay } from '../../utilities/calendar-date';
 import { logger } from '../../utilities/logger';
+import { isOAuthStateValid, signOAuthState, toCodeChallenge } from '../../utilities/oauth-state';
 import { syncArchive } from './archive/raw-archive.service';
 import { deriveDailyMetrics } from './daily-metrics.service';
-import { JWT_ALGORITHM } from '../auth/auth.middleware';
 import {
     buildAuthorizationUrl,
     exchangeAuthorizationCode,
@@ -18,7 +18,8 @@ import {
 } from './google-oauth.client';
 
 const OAUTH_STATE_PURPOSE = 'google-health-connect';
-const OAUTH_STATE_LIFETIME = '10m';
+export const OAUTH_STATE_LIFETIME_MS = 10 * 60 * 1000;
+const OAUTH_STATE_LIFETIME = OAUTH_STATE_LIFETIME_MS / 1000;
 /** Refresh a bit before Google's expiry so a slow sync does not run into it. */
 const TOKEN_REFRESH_MARGIN_MS = 2 * 60 * 1000;
 /** Fitbit back-fills late syncs; re-reading a few days keeps the gap closed. */
@@ -92,34 +93,41 @@ export const getStatus = async (userId: string): Promise<GoogleHealthStatus> => 
     };
 };
 
-export const createConnectUrl = (userId: string): string => {
+/** `nonce` stays in a cookie of the browser that asks; only its hash goes into the state. */
+export const createConnectUrl = (userId: string, nonce: string): string => {
     if (!isGoogleHealthConfigured()) {
         throw new AppError('googleHealth.notConfigured', 503);
     }
-    const state = jwt.sign({ sub: userId, purpose: OAUTH_STATE_PURPOSE }, appConfig.jwtSecret, {
-        expiresIn: OAUTH_STATE_LIFETIME
-    });
-    return buildAuthorizationUrl(state);
-};
-
-/** The callback is a plain browser redirect; the signed state proves who started it. */
-const readUserIdFromState = (state: string): string => {
-    try {
-        const decoded = jwt.verify(state, appConfig.jwtSecret, { algorithms: [JWT_ALGORITHM] }) as { sub?: string; purpose?: string };
-        if (decoded.purpose !== OAUTH_STATE_PURPOSE || !decoded.sub) {
-            throw new Error('Wrong state purpose');
-        }
-        return decoded.sub;
-    } catch {
-        throw new AppError('googleHealth.invalidState', 400);
-    }
+    return buildAuthorizationUrl(
+        signOAuthState({ purpose: OAUTH_STATE_PURPOSE, nonce, subject: userId }, appConfig.jwtSecret, OAUTH_STATE_LIFETIME),
+        toCodeChallenge(nonce)
+    );
 };
 
 const expiresAt = (expiresInSeconds: number): Date => new Date(Date.now() + expiresInSeconds * MILLISECONDS_PER_SECOND);
 
-export const completeConnection = async (code: string, state: string): Promise<string> => {
-    const userId = readUserIdFromState(state);
-    const tokens = await exchangeAuthorizationCode(code);
+/** A spent or expired code is the user's old link, not a server error. */
+const redeemCode = async (code: string, nonce: string) => {
+    try {
+        return await exchangeAuthorizationCode(code, nonce);
+    } catch (error) {
+        if (error instanceof GoogleGrantRevokedError) {
+            throw new AppError('googleHealth.invalidState', 400);
+        }
+        throw error;
+    }
+};
+
+/**
+ * Stores the grant for the signed-in user, and only if this very user asked for
+ * it in this very browser. Otherwise a forwarded link would put one person's
+ * health data into another person's account.
+ */
+export const completeConnection = async (userId: string, nonce: string | null, code: string, state: string): Promise<void> => {
+    if (!nonce || !isOAuthStateValid(state, { purpose: OAUTH_STATE_PURPOSE, nonce, subject: userId }, appConfig.jwtSecret)) {
+        throw new AppError('googleHealth.invalidState', 400);
+    }
+    const tokens = await redeemCode(code, nonce);
     const existing = await GoogleConnection.findOne({ userId });
     const refreshToken = tokens.refreshToken ?? existing?.refreshToken;
     if (!refreshToken) {
@@ -138,7 +146,11 @@ export const completeConnection = async (code: string, state: string): Promise<s
         },
         { upsert: true }
     );
-    return userId;
+    // The account may have been deleted meanwhile: an orphaned grant would keep syncing.
+    if (!(await User.exists({ _id: userId }))) {
+        await disconnect(userId);
+        throw new AppError('error.sessionExpired', 401);
+    }
 };
 
 export const disconnect = async (userId: string): Promise<void> => {

@@ -368,7 +368,7 @@ export const translationsEn: TranslationCatalogue = {
   'auth.accountNotAllowed': 'This Google account has no access to Health Hub.',
   'auth.googleSignInFailed': 'Signing in with Google did not work. Please try again.',
   'auth.googleSignInCancelled': 'Signing in with Google was cancelled.',
-  'googleHealth.invalidState': 'The sign-in link has expired. Please try again.',
+  'googleHealth.invalidState': 'The request has expired or was started in another browser. Please try again.',
   'polarSession.invalidData': 'The recording could not be saved (invalid data).',
   'polarSession.invalidTimeRange': 'The recording has no valid duration.',
   'polarSession.notFound': 'Recording not found.',

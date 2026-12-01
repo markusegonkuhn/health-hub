@@ -19,6 +19,11 @@ export class GoogleHealthService {
     window.location.assign(response.url);
   }
 
+  /** Second half of connecting: only the signed-in user who started it can finish it. */
+  async completeConnection(code: string, state: string): Promise<void> {
+    await firstValueFrom(this.http.post(`${API_PATH}/complete`, { code, state }));
+  }
+
   /** Starts a sync on the server; progress is read from the status. */
   async startSync(): Promise<void> {
     await firstValueFrom(this.http.post(`${API_PATH}/sync`, {}));
