@@ -670,7 +670,7 @@ export const translationsEn: TranslationCatalogue = {
 
   // ---------- landing page and access requests ----------
   'landing.eyebrow': '— Health Hub',
-  'landing.lead': 'Four questions about your cardiovascular system every day, answered from your own values. We only show what the evidence supports and always compare with your own normal, without a subscription and without made-up scores.',
+  'landing.lead': 'Four questions about your cardiovascular system, answered every day from your own values. Only values that have actually been studied make it in. Your night values are compared with your own normal, blood pressure and blood lipids with the usual limits. All without a subscription and without made-up scores.',
   'landing.questionsTitle': 'What you see every day',
   'landing.questionsHint': 'Each answer is one sentence with a traffic light, and if you want to know more, you see the values, the limits and where they come from underneath.',
   'landing.devicesTitle': 'What you need',

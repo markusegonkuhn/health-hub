@@ -669,7 +669,7 @@ export const translationsDe = {
 
   // ---------- landing page and access requests ----------
   'landing.eyebrow': '— Health Hub',
-  'landing.lead': 'Jeden Tag vier Fragen zu deinem Herz-Kreislauf-System, beantwortet aus deinen eigenen Werten. Wir zeigen nur, was die Studienlage hergibt, und vergleichen immer mit deinem eigenen Normal, ohne Abo und ohne ausgedachte Punktzahlen.',
+  'landing.lead': 'Vier Fragen zu deinem Herz-Kreislauf-System, jeden Tag beantwortet aus deinen eigenen Werten. Rein kommen nur Werte, zu denen es wirklich Studien gibt. Deine Nachtwerte vergleichen wir mit deinem eigenen Normal, Blutdruck und Blutfette mit den üblichen Grenzwerten. Das Ganze ohne Abo und ohne ausgedachte Punktzahlen.',
   'landing.questionsTitle': 'Was du jeden Tag siehst',
   'landing.questionsHint': 'Jede Antwort ist ein Satz mit einer Ampel, und wer mehr wissen will, sieht darunter die Werte, die Grenzen und woher sie kommen.',
   'landing.devicesTitle': 'Was du brauchst',
