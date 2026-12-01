@@ -47,9 +47,14 @@ export const buildAuthorizationUrl = (state: string, codeChallenge: string): str
     return `${AUTHORIZATION_ENDPOINT}?${query.toString()}`;
 };
 
-const requestTokens = async (body: Record<string, string>): Promise<GoogleTokenSet> => {
+/** A hanging Google endpoint must not hold up a sign-off or a deletion. */
+const REQUEST_TIMEOUT_MS = 10_000;
+
+const requestTokens = async (body: Record<string, string>, signal?: AbortSignal): Promise<GoogleTokenSet> => {
+    const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
     const response = await fetch(TOKEN_ENDPOINT, {
         method: 'POST',
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
             client_id: appConfig.google.clientId,
@@ -80,13 +85,17 @@ export const exchangeAuthorizationCode = (code: string, codeVerifier: string): P
         redirect_uri: appConfig.google.redirectUri
     });
 
-export const refreshAccessToken = (refreshToken: string): Promise<GoogleTokenSet> =>
-    requestTokens({ refresh_token: refreshToken, grant_type: 'refresh_token' });
+export const refreshAccessToken = (refreshToken: string, signal: AbortSignal): Promise<GoogleTokenSet> =>
+    requestTokens({ refresh_token: refreshToken, grant_type: 'refresh_token' }, signal);
 
 export const revokeToken = async (token: string): Promise<void> => {
-    await fetch(REVOCATION_ENDPOINT, {
+    const response = await fetch(REVOCATION_ENDPOINT, {
         method: 'POST',
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ token })
     });
+    if (!response.ok) {
+        throw new Error(`Google revocation endpoint ${response.status}`);
+    }
 };

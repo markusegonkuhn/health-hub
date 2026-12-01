@@ -1,3 +1,5 @@
+import { setTimeout as delay } from 'timers/promises';
+
 /**
  * Thin REST client for the Google Health API v4 (successor of the Fitbit Web
  * API, which Google switched off on 2 Nov 2026). Only reads.
@@ -15,6 +17,14 @@ const RETRYABLE_STATUSES = new Set([429, 500, 503, 504]);
 /** Google allows 300 requests per minute and user; this stays well below. */
 const MIN_REQUEST_SPACING_MS = 250;
 
+/** A sync's permission to read: the token, and the signal that ends it on disconnect or deletion. */
+export interface GoogleAccess {
+    accessToken: string;
+    signal: AbortSignal;
+    /** Throws once the connection is gone; asked before every write. */
+    ensureActive: () => Promise<void>;
+}
+
 export type GoogleDataPoint = Record<string, unknown>;
 
 export class GoogleHealthApiError extends Error {
@@ -26,23 +36,29 @@ export class GoogleHealthApiError extends Error {
     }
 }
 
-const wait = (milliseconds: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const wait = (milliseconds: number, signal: AbortSignal): Promise<void> => delay(milliseconds, undefined, { signal });
 
 let nextRequestAllowedAt = 0;
-const throttle = async (): Promise<void> => {
+const throttle = async (signal: AbortSignal): Promise<void> => {
     const now = Date.now();
     const slot = Math.max(now, nextRequestAllowedAt);
     nextRequestAllowedAt = slot + MIN_REQUEST_SPACING_MS;
     if (slot > now) {
-        await wait(slot - now);
+        await wait(slot - now, signal);
     }
 };
 
-const callApi = async <ResponseBody>(accessToken: string, url: string, init: RequestInit = {}): Promise<ResponseBody> => {
+const callApi = async <ResponseBody>(
+    { accessToken, signal }: GoogleAccess,
+    url: string,
+    init: RequestInit = {}
+): Promise<ResponseBody> => {
     for (let attempt = 1; ; attempt += 1) {
-        await throttle();
+        signal.throwIfAborted();
+        await throttle(signal);
         const response = await fetch(url, {
             ...init,
+            signal,
             headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json', ...init.headers }
         });
         if (response.ok) {
@@ -50,7 +66,7 @@ const callApi = async <ResponseBody>(accessToken: string, url: string, init: Req
         }
         if (RETRYABLE_STATUSES.has(response.status) && attempt < MAX_ATTEMPTS) {
             // Exponential backoff with jitter, as the rate-limit page asks.
-            await wait(RETRY_BASE_DELAY_MS * 2 ** (attempt - 1) * (1 + Math.random()));
+            await wait(RETRY_BASE_DELAY_MS * 2 ** (attempt - 1) * (1 + Math.random()), signal);
             continue;
         }
         throw new GoogleHealthApiError(response.status, (await response.text()).slice(0, 500));
@@ -65,7 +81,7 @@ export const toCamelCase = (dataType: string): string =>
 
 /** All points matching an AIP-160 filter, following page tokens. */
 export const listDataPoints = async (
-    accessToken: string,
+    access: GoogleAccess,
     dataType: string,
     filter: string
 ): Promise<GoogleDataPoint[]> => {
@@ -77,7 +93,7 @@ export const listDataPoints = async (
             query.set('pageToken', pageToken);
         }
         const body = await callApi<{ dataPoints?: GoogleDataPoint[]; nextPageToken?: string }>(
-            accessToken,
+            access,
             `${API_BASE_URL}/dataTypes/${dataType}/dataPoints?${query.toString()}`
         );
         dataPoints.push(...(body.dataPoints ?? []));
@@ -91,7 +107,7 @@ export const listDataPoints = async (
 
 /** Fixed-window aggregates (e.g. one heart rate value per minute) between two instants. */
 export const rollUp = async (
-    accessToken: string,
+    access: GoogleAccess,
     dataType: string,
     start: Date,
     end: Date,
@@ -101,7 +117,7 @@ export const rollUp = async (
     let pageToken = '';
     for (let page = 0; page < MAX_PAGES; page += 1) {
         const body = await callApi<{ rollupDataPoints?: GoogleDataPoint[]; nextPageToken?: string }>(
-            accessToken,
+            access,
             `${API_BASE_URL}/dataTypes/${dataType}/dataPoints:rollUp`,
             {
                 method: 'POST',
@@ -129,13 +145,13 @@ const toCivilDate = (day: string): { year: number; month: number; day: number } 
 
 /** One aggregate per calendar day, from `fromDay` (inclusive) to `toDayExclusive`. */
 export const dailyRollUp = async (
-    accessToken: string,
+    access: GoogleAccess,
     dataType: string,
     fromDay: string,
     toDayExclusive: string
 ): Promise<GoogleDataPoint[]> => {
     const body = await callApi<{ rollupDataPoints?: GoogleDataPoint[] }>(
-        accessToken,
+        access,
         `${API_BASE_URL}/dataTypes/${dataType}/dataPoints:dailyRollUp`,
         {
             method: 'POST',

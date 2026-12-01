@@ -6,13 +6,13 @@ import { AuthenticatedRequest } from '../auth/auth.middleware';
 import {
     acceptConsent,
     consentInputSchema,
-    deleteAccount,
     profileInputSchema,
     toAccountProfile,
     updateProfile,
     writeAccountExport
 } from './account.service';
 import { acceptsAccessRequests } from '../access-requests/access-requests.service';
+import { deleteAccount } from './account-deletion.service';
 import { CURRENT_CONSENT_VERSION } from './consent';
 
 /** Public: what the login and consent pages need to know about this instance. */

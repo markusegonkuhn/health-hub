@@ -5,6 +5,7 @@ import { appConfig } from './config/app.config';
 import { findInsecureSettings } from './config/config-check';
 import { setupApp } from './config/app.setup';
 import { connectDatabase } from './config/database';
+import { scheduleAccountDeletionSweep } from './modules/account/account-deletion.job';
 import { ensureOwnerAccount } from './modules/auth/auth.service';
 import { scheduleAccessRequestCleanup } from './modules/access-requests/access-request-cleanup.job';
 import { schedulePhotoCleanup } from './modules/blood-pressure/photo-cleanup.job';
@@ -23,6 +24,7 @@ const startServer = async (): Promise<void> => {
         scheduleGoogleHealthSync();
         schedulePhotoCleanup();
         scheduleAccessRequestCleanup();
+        scheduleAccountDeletionSweep();
         setupApp().listen(appConfig.port, appConfig.host, () => {
             logger.info(`Health Hub server running on http://${appConfig.host}:${appConfig.port}`);
         });

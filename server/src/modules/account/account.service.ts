@@ -1,36 +1,15 @@
 import { promises as fs } from 'fs';
-import { Model } from 'mongoose';
 import { z } from 'zod/v4';
 import { BloodPressureReading } from '../../models/blood-pressure-reading.model';
-import { DayNote } from '../../models/day-note.model';
 import { GoogleConnection } from '../../models/google-connection.model';
-import { HealthSample } from '../../models/health-sample.model';
-import { Invitation } from '../../models/invitation.model';
-import { LabResult } from '../../models/lab-result.model';
-import { PolarSession } from '../../models/polar-session.model';
-import { RawDayBucket } from '../../models/raw-day-bucket.model';
 import { User, UserDocument } from '../../models/user.model';
 import { AppError } from '../../utilities/app-error';
-import { logger } from '../../utilities/logger';
-import { deleteDisplayPhoto, resolveDisplayPhotoPath } from '../blood-pressure/display-photo.store';
-import { disconnect as disconnectGoogle } from '../google-health/google-health.service';
+import { resolveDisplayPhotoPath } from '../blood-pressure/display-photo.store';
 import { CURRENT_CONSENT_VERSION } from './consent';
+import { USER_DATA_MODELS } from './user-data.models';
 
 const OLDEST_BIRTH_YEAR = 1900;
 const YOUNGEST_AGE = 14;
-
-/**
- * Every collection that holds a user's health data, keyed by its name in the
- * export. A new per-user model must be added here, or export and deletion miss it.
- */
-const USER_DATA_MODELS: Record<string, Model<any>> = {
-    bloodPressureReadings: BloodPressureReading,
-    polarSessions: PolarSession,
-    healthSamples: HealthSample,
-    rawDayBuckets: RawDayBucket,
-    dayNotes: DayNote,
-    labResults: LabResult
-};
 
 export const profileInputSchema = z.object({
     birthYear: z
@@ -122,28 +101,4 @@ export const writeAccountExport = async (user: UserDocument, write: (chunk: stri
         }
     }
     write(']}');
-};
-
-/**
- * Erases the member and all their data (GDPR Art. 17): photos, every per-user
- * collection, the Google connection (revoked at Google), the invitation that
- * still names the address, then the account.
- * The admin cannot delete themselves here: the instance would lose its owner.
- */
-export const deleteAccount = async (user: UserDocument): Promise<void> => {
-    if (user.role === 'admin') {
-        throw new AppError('account.adminCannotDelete', 403);
-    }
-    const userId = String(user._id);
-    const photoFiles: string[] = await BloodPressureReading.distinct('photoFile', { userId, photoFile: { $type: 'string' } });
-    for (const fileName of photoFiles) {
-        await deleteDisplayPhoto(fileName);
-    }
-    await disconnectGoogle(userId);
-    for (const dataModel of Object.values(USER_DATA_MODELS)) {
-        await dataModel.deleteMany({ userId });
-    }
-    await Invitation.deleteMany({ email: user.email });
-    await user.deleteOne();
-    logger.info('Member account deleted');
 };

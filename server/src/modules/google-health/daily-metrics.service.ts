@@ -25,7 +25,12 @@ const describeShape = (value: unknown, depth = 0): unknown => {
 /** Several sleep sessions (naps) can end on the same day; their minutes add up. */
 const ADDITIVE_SAMPLE_TYPES = new Set(['sleep-duration']);
 
-const deriveMetric = async (userId: string, definition: DailyMetricDefinition, fromDay: string): Promise<number> => {
+const deriveMetric = async (
+    userId: string,
+    definition: DailyMetricDefinition,
+    fromDay: string,
+    ensureActive: () => Promise<void>
+): Promise<number> => {
     const days = await readArchivedPoints(userId, definition.archiveSource, fromDay);
     const writes = [];
     for (const { day, points } of days) {
@@ -53,6 +58,7 @@ const deriveMetric = async (userId: string, definition: DailyMetricDefinition, f
         });
     }
     if (writes.length > 0) {
+        await ensureActive();
         await HealthSample.bulkWrite(writes, { ordered: false });
     }
     return writes.length;
@@ -74,7 +80,7 @@ interface MinuteRollup {
 }
 
 /** Daily training load from the per-minute heart rate, against the maximum actually reached. */
-const deriveTrainingLoad = async (userId: string, fromDay: string): Promise<void> => {
+const deriveTrainingLoad = async (userId: string, fromDay: string, ensureActive: () => Promise<void>): Promise<void> => {
     const maxHeartRate = observedMaxHeartRate(await workoutDailyMaxima(userId));
     if (maxHeartRate === null) {
         logger.warn('Training load skipped: no workout heart rate to derive the maximum from');
@@ -97,14 +103,16 @@ const deriveTrainingLoad = async (userId: string, fromDay: string): Promise<void
         };
     });
     if (writes.length > 0) {
+        await ensureActive();
         await HealthSample.bulkWrite(writes, { ordered: false });
     }
 };
 
 /** Recomputes the dashboard's daily metrics from the raw archive. */
-export const deriveDailyMetrics = async (userId: string, fromDay: string): Promise<void> => {
+export const deriveDailyMetrics = async (userId: string, fromDay: string, ensureActive: () => Promise<void>): Promise<void> => {
     for (const definition of DAILY_METRIC_DEFINITIONS) {
-        await deriveMetric(userId, definition, fromDay);
+        await ensureActive();
+        await deriveMetric(userId, definition, fromDay, ensureActive);
     }
-    await deriveTrainingLoad(userId, fromDay);
+    await deriveTrainingLoad(userId, fromDay, ensureActive);
 };

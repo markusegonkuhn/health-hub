@@ -59,8 +59,20 @@ export interface ArchiveSourceSummary {
     lastDay: string;
 }
 
+interface RunningSync {
+    controller: AbortController;
+    finished: Promise<void>;
+}
+
 /** Users with a sync running right now; a second trigger waits for the next round. */
-const runningSyncs = new Set<string>();
+const runningSyncs = new Map<string, RunningSync>();
+
+/** Ends a running sync and waits until it has written its last byte. */
+const stopSync = async (userId: string): Promise<void> => {
+    const running = runningSyncs.get(userId);
+    running?.controller.abort();
+    await running?.finished;
+};
 
 const summarizeArchive = async (userId: string): Promise<ArchiveSourceSummary[]> =>
     RawDayBucket.aggregate<ArchiveSourceSummary>([
@@ -147,27 +159,38 @@ export const completeConnection = async (userId: string, nonce: string | null, c
         { upsert: true }
     );
     // The account may have been deleted meanwhile: an orphaned grant would keep syncing.
-    if (!(await User.exists({ _id: userId }))) {
+    if (!(await User.exists({ _id: userId }).read('primary'))) {
         await disconnect(userId);
         throw new AppError('error.sessionExpired', 401);
     }
 };
 
+/**
+ * Ends the access for good. The connection goes first, so no new sync can start;
+ * only then is the running one stopped, which would otherwise keep writing with
+ * the token it holds in memory.
+ */
 export const disconnect = async (userId: string): Promise<void> => {
-    const connection = await GoogleConnection.findOne({ userId });
-    if (!connection) {
-        return;
+    let connection: GoogleConnectionDocument | null = null;
+    try {
+        connection = await GoogleConnection.findOneAndDelete({ userId });
+    } finally {
+        // Even if the database's answer got lost: the deletion may have gone through.
+        await stopSync(userId);
     }
-    await revokeToken(connection.refreshToken).catch((error) => logger.warn('Google token revoke failed', error));
-    await connection.deleteOne();
+    if (connection) {
+        await revokeToken(connection.refreshToken).catch((error: Error) =>
+            logger.warn('Google token revoke failed', error.message)
+        );
+    }
 };
 
-const ensureFreshAccessToken = async (connection: GoogleConnectionDocument): Promise<string> => {
+const ensureFreshAccessToken = async (connection: GoogleConnectionDocument, signal: AbortSignal): Promise<string> => {
     if (connection.accessTokenExpiresAt.getTime() - TOKEN_REFRESH_MARGIN_MS > Date.now()) {
         return connection.accessToken;
     }
     try {
-        const tokens = await refreshAccessToken(connection.refreshToken);
+        const tokens = await refreshAccessToken(connection.refreshToken, signal);
         connection.accessToken = tokens.accessToken;
         connection.accessTokenExpiresAt = expiresAt(tokens.expiresInSeconds);
         if (tokens.refreshToken) {
@@ -189,19 +212,28 @@ const ensureFreshAccessToken = async (connection: GoogleConnectionDocument): Pro
  * Archives every source for the open day range, then recomputes the daily
  * metrics from the archive. The first run loads the full history.
  */
-export const syncGoogleHealth = async (userId: string): Promise<SourceSyncResult[]> => {
+export const syncGoogleHealth = async (userId: string, controller: AbortController): Promise<SourceSyncResult[]> => {
+    const { signal } = controller;
     const connection = await GoogleConnection.findOne({ userId });
-    if (!connection) {
+    if (!connection || !(await User.exists({ _id: userId }).read('primary'))) {
         throw new AppError('googleHealth.notConnected', 404);
     }
-    const accessToken = await ensureFreshAccessToken(connection);
+    const accessToken = await ensureFreshAccessToken(connection, signal);
+    // The abort signal only reaches this process; the missing connection stops any other one.
+    const ensureActive = async (): Promise<void> => {
+        if (!(await GoogleConnection.exists({ _id: connection._id }).read('primary'))) {
+            controller.abort();
+        }
+        signal.throwIfAborted();
+    };
     const today = todayCalendarDay();
     const isBackfill = !connection.archiveBackfilledAt || (connection.archiveBackfillVersion ?? 1) < BACKFILL_VERSION;
     const fromDay = addDays(today, -(isBackfill ? BACKFILL_DAYS : RESYNC_OVERLAP_DAYS));
 
-    const results = await syncArchive(userId, accessToken, fromDay, addDays(today, 1));
+    const results = await syncArchive(userId, { accessToken, signal, ensureActive }, fromDay, addDays(today, 1));
     const isRederive = (connection.derivedMetricsVersion ?? 0) < DERIVED_METRICS_VERSION;
-    await deriveDailyMetrics(userId, isRederive ? addDays(today, -BACKFILL_DAYS) : fromDay);
+    await deriveDailyMetrics(userId, isRederive ? addDays(today, -BACKFILL_DAYS) : fromDay, ensureActive);
+    signal.throwIfAborted();
     connection.derivedMetricsVersion = DERIVED_METRICS_VERSION;
 
     connection.lastSyncAt = new Date();
@@ -222,10 +254,16 @@ export const startSync = (userId: string): boolean => {
     if (runningSyncs.has(userId)) {
         return false;
     }
-    runningSyncs.add(userId);
-    void syncGoogleHealth(userId)
-        .catch((error) => logger.warn('Google Health sync failed', error instanceof Error ? error.message : error))
+    const controller = new AbortController();
+    const finished = syncGoogleHealth(userId, controller)
+        .then(() => undefined)
+        .catch((error) => {
+            if (!controller.signal.aborted) {
+                logger.warn('Google Health sync failed', error instanceof Error ? error.message : error);
+            }
+        })
         .finally(() => runningSyncs.delete(userId));
+    runningSyncs.set(userId, { controller, finished });
     return true;
 };
 

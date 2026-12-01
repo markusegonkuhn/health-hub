@@ -2,7 +2,7 @@ import { Types } from 'mongoose';
 import { RawDayBucket } from '../../../models/raw-day-bucket.model';
 import { addDays, daysBetween, startOfCalendarDay } from '../../../utilities/calendar-date';
 import { logger } from '../../../utilities/logger';
-import { dailyRollUp, GoogleDataPoint, listDataPoints, rollUp } from '../google-health.client';
+import { dailyRollUp, GoogleAccess, GoogleDataPoint, listDataPoints, rollUp } from '../google-health.client';
 import {
     ARCHIVE_SOURCES,
     ArchiveSource,
@@ -44,20 +44,20 @@ export const splitIntoRanges = (fromDay: string, toDayExclusive: string, maxDays
     return ranges;
 };
 
-const fetchRange = (accessToken: string, source: ArchiveSource, range: DayRange): Promise<GoogleDataPoint[]> => {
+const fetchRange = (access: GoogleAccess, source: ArchiveSource, range: DayRange): Promise<GoogleDataPoint[]> => {
     switch (source.strategy.kind) {
         case 'rollup':
             return rollUp(
-                accessToken,
+                access,
                 source.dataType,
                 startOfCalendarDay(range.fromDay),
                 startOfCalendarDay(range.toDayExclusive),
                 source.strategy.windowSeconds
             );
         case 'daily-rollup':
-            return dailyRollUp(accessToken, source.dataType, range.fromDay, range.toDayExclusive);
+            return dailyRollUp(access, source.dataType, range.fromDay, range.toDayExclusive);
         default:
-            return listDataPoints(accessToken, source.dataType, buildListFilter(source, range.fromDay, range.toDayExclusive));
+            return listDataPoints(access, source.dataType, buildListFilter(source, range.fromDay, range.toDayExclusive));
     }
 };
 
@@ -79,7 +79,14 @@ export const groupByDay = (
 };
 
 /** Replaces each day's bucket; days without points are left untouched. */
-const writeBuckets = async (userId: string, source: string, byDay: Map<string, GoogleDataPoint[]>): Promise<number> => {
+const writeBuckets = async (
+    userId: string,
+    access: GoogleAccess,
+    source: string,
+    byDay: Map<string, GoogleDataPoint[]>
+): Promise<number> => {
+    // Nothing may be stored once the user has disconnected or deleted the account.
+    await access.ensureActive();
     if (byDay.size === 0) {
         return 0;
     }
@@ -112,7 +119,7 @@ const heartRateSampleDay = (point: GoogleDataPoint): string | null => {
 /** Full-resolution heart rate for every workout, so training curves keep their detail. */
 const archiveExerciseHeartRate = async (
     userId: string,
-    accessToken: string,
+    access: GoogleAccess,
     exercises: GoogleDataPoint[],
     range: DayRange
 ): Promise<{ days: number; points: number }> => {
@@ -125,7 +132,7 @@ const archiveExerciseHeartRate = async (
         const end = new Date(interval.end.getTime() + EXERCISE_RECOVERY_TAIL_MS);
         samples.push(
             ...(await listDataPoints(
-                accessToken,
+                access,
                 'heart-rate',
                 `heart_rate.sample_time.physical_time >= "${interval.start.toISOString()}" AND ` +
                     `heart_rate.sample_time.physical_time < "${end.toISOString()}"`
@@ -133,12 +140,12 @@ const archiveExerciseHeartRate = async (
         );
     }
     const byDay = groupByDay(samples, heartRateSampleDay, range);
-    return { days: byDay.size, points: await writeBuckets(userId, EXERCISE_HEART_RATE_SOURCE_KEY, byDay) };
+    return { days: byDay.size, points: await writeBuckets(userId, access, EXERCISE_HEART_RATE_SOURCE_KEY, byDay) };
 };
 
 const syncSource = async (
     userId: string,
-    accessToken: string,
+    access: GoogleAccess,
     source: ArchiveSource,
     fromDay: string,
     toDayExclusive: string
@@ -149,17 +156,19 @@ const syncSource = async (
         const daysPerRequest =
             source.strategy.kind === 'rollup' ? source.maxDaysPerRequest - ROLLUP_DST_SLACK_DAYS : source.maxDaysPerRequest;
         for (const range of splitIntoRanges(fromDay, toDayExclusive, daysPerRequest)) {
-            const points = await fetchRange(accessToken, source, range);
+            const points = await fetchRange(access, source, range);
             const byDay = groupByDay(points, source.dayOf, range);
             result.storedDays += byDay.size;
-            result.pointCount += await writeBuckets(userId, source.key, byDay);
+            result.pointCount += await writeBuckets(userId, access, source.key, byDay);
             if (source.key === EXERCISE_SOURCE_KEY && points.length > 0) {
-                const exerciseHeartRate = await archiveExerciseHeartRate(userId, accessToken, points, range);
+                const exerciseHeartRate = await archiveExerciseHeartRate(userId, access, points, range);
                 exerciseResult.storedDays += exerciseHeartRate.days;
                 exerciseResult.pointCount += exerciseHeartRate.points;
             }
         }
     } catch (error) {
+        // A stopped sync is not a failed source: end it instead of going on with the next one.
+        access.signal.throwIfAborted();
         result.errorMessage = (error instanceof Error ? error.message : String(error)).slice(0, ERROR_MESSAGE_LENGTH);
         logger.warn(`Archive sync of ${source.key} failed`, result.errorMessage);
     }
@@ -169,13 +178,13 @@ const syncSource = async (
 /** Fetches every archive source for the day range; one failing source does not stop the others. */
 export const syncArchive = async (
     userId: string,
-    accessToken: string,
+    access: GoogleAccess,
     fromDay: string,
     toDayExclusive: string
 ): Promise<ArchiveSourceResult[]> => {
     const results: ArchiveSourceResult[] = [];
     for (const source of ARCHIVE_SOURCES) {
-        results.push(...(await syncSource(userId, accessToken, source, fromDay, toDayExclusive)));
+        results.push(...(await syncSource(userId, access, source, fromDay, toDayExclusive)));
     }
     return results;
 };

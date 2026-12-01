@@ -9,6 +9,9 @@ export const scheduleGoogleHealthSync = (): void => {
         logger.info('Google Health not configured, scheduled sync disabled');
         return;
     }
-    cron.schedule(appConfig.google.syncCron, () => void syncAllConnections(), { timezone: appConfig.timezone });
+    const sync = (): void => {
+        syncAllConnections().catch((error: Error) => logger.error('Scheduled Google Health sync failed', error.message));
+    };
+    cron.schedule(appConfig.google.syncCron, sync, { timezone: appConfig.timezone });
     logger.info(`Google Health sync scheduled (${appConfig.google.syncCron})`);
 };
