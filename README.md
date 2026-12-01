@@ -16,8 +16,9 @@ person, or run it for a group with invitations:
    against absolute risk limits.
 
 Each question is answered with one sentence and a traffic light; the details show the values,
-the thresholds and where they come from. Everything is measured against your personal normal
-range, not against population scores.
+the thresholds and, where there is one, the study behind them. Night values are judged against
+your own normal range; blood pressure, lipids, fitness and activity against fixed limits. Most
+limits come from guidelines and studies, a few (such as the 45-minute sleep deficit) are our own.
 
 <p>
   <img src="docs/screenshots/01-today.png" width="200" alt="Today: four answers with a traffic light each">
@@ -42,7 +43,7 @@ The user interface is available in **English** and **German**. It follows the br
 
 Whoop is honestly way too expensive for what I wanted. And Google Health Premium is too, at least for information I don't really need, like a readiness score every morning. I already had a Fitbit Air, a Polar H10 and a blood pressure monitor at home. So the data was there anyway.
 
-What I was missing were clear guidelines on a big level. Is my heart doing fine, how fit am I, is something off right now, and where am I heading over the next months? Four questions, answered with what the studies actually back up. Always compared with my own normal range.
+What I was missing were clear guidelines on a big level. Is my heart doing fine, how fit am I, is something off right now, and where am I heading over the next months? Four questions, answered with what the studies actually back up. The night values are compared with my own normal range, the rest with the usual limits.
 
 So we built it for me first. Since it might help others with the same devices, it's open source now. If you use it or want to add a device, just open an issue or a pull request. Happy about that.
 
