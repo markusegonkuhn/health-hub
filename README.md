@@ -41,7 +41,7 @@ The user interface is available in **English** and **German**. It follows the br
 
 ## Why I built this
 
-Whoop is honestly way too expensive for what I wanted. And Google Health Premium is too, at least for information I don't really need, like a readiness score every morning. I already had a Fitbit Air, a Polar H10 and a blood pressure monitor at home. So the data was there anyway.
+Whoop is honestly way too expensive for what I wanted. And Google Health Premium is too, at least for information I don't really need. I already had a Fitbit Air, a Polar H10 and a blood pressure monitor at home. So the data was there anyway.
 
 What I was missing were clear guidelines on a big level. Is my heart doing fine, how fit am I, is something off right now, and where am I heading over the next months? Four questions, answered with what the studies actually back up. The night values are compared with my own normal range, the rest with the usual limits.
 
